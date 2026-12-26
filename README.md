@@ -43,7 +43,7 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Desk](parts/desk) | Ash top on two steel ends. | [zip](downloads/groma-desk.zip) |
 | [Lamp arm](parts/lamp-arm) | Holds a pendant by its cord. | [zip](downloads/groma-lamp-arm.zip) |
 | [Long arm](parts/long-arm) | For timber. Used in pairs. | [zip](downloads/groma-long-arm.zip) |
-| [Coat hook](parts/coat-hook) | Bent steel strip. | [zip](downloads/groma-coat-hook.zip) |
+| [Coat hook](parts/coat-hook) | One flat piece of 1/4 in steel. | [zip](downloads/groma-coat-hook.zip) |
 | [Key shelf](parts/key-shelf) | For the level rail. | [zip](downloads/groma-key-shelf.zip) |
 | [Fork](parts/fork) | For a guitar or a broom. | [zip](downloads/groma-fork.zip) |
 | [Short bar](parts/short-bar) | For the level rail. | [zip](downloads/groma-short-bar.zip) |
