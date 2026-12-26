@@ -66,6 +66,7 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Upright, 16 in](parts/upright-16-in) | For one shelf. | [zip](downloads/groma-upright-16-in.zip) |
 | [Back plate](parts/back-plate) | Screws to the wall. | [zip](downloads/groma-back-plate.zip) |
 | [Level rail](parts/level-rail) | For hooks and pegs. | [zip](downloads/groma-level-rail.zip) |
+| [Joining key](parts/joining-key) | Joins two back plates end to end. | [zip](downloads/groma-joining-key.zip) |
 | [Aligner](parts/aligner) | For installing. Sets spacing and level. | [zip](downloads/groma-aligner.zip) |
 
 Not here yet, still being drawn: ash shelf, cabinets and TV mount.
