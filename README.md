@@ -23,17 +23,18 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | Part | Notes | Download |
 |---|---|---|
 | [Two-way shelf](parts/two-way-shelf) | 3/16 in steel. Hangs either way up. | [32 in](downloads/groma-two-way-shelf-32-in.zip), [24 in](downloads/groma-two-way-shelf-24-in.zip), [16 in](downloads/groma-two-way-shelf-16-in.zip) |
-| [Slim shelf](parts/slim-shelf) | 4 in deep. For jars and paperbacks. | [32 in](downloads/groma-slim-shelf-32-in.zip), [24 in](downloads/groma-slim-shelf-24-in.zip)*, [16 in](downloads/groma-slim-shelf-16-in.zip)* |
-| [Record shelf](parts/record-shelf) | 12 in deep. | [32 in](downloads/groma-record-shelf-32-in.zip), [24 in](downloads/groma-record-shelf-24-in.zip)*, [16 in](downloads/groma-record-shelf-16-in.zip)* |
+| [Slim shelf](parts/slim-shelf) | 4 in deep. For jars and paperbacks. | [32 in](downloads/groma-slim-shelf-32-in.zip), [24 in](downloads/groma-slim-shelf-24-in.zip), [16 in](downloads/groma-slim-shelf-16-in.zip) |
+| [Record shelf](parts/record-shelf) | 12 in deep. | [32 in](downloads/groma-record-shelf-32-in.zip), [24 in](downloads/groma-record-shelf-24-in.zip) |
 | [Turntable shelf](parts/turntable-shelf) | 15 in deep. For a 24 in bay. | [24 in](downloads/groma-turntable-shelf-24-in.zip) |
-| [Shelf with a rail](parts/shelf-with-a-rail) | Hooks fit along its back edge. | [32 in](downloads/groma-shelf-with-a-rail-32-in.zip), [24 in](downloads/groma-shelf-with-a-rail-24-in.zip)*, [16 in](downloads/groma-shelf-with-a-rail-16-in.zip)* |
-| [Lit shelf](parts/lit-shelf) | The front edge hides an LED strip. | [32 in](downloads/groma-lit-shelf-32-in.zip), [24 in](downloads/groma-lit-shelf-24-in.zip)*, [16 in](downloads/groma-lit-shelf-16-in.zip)* |
-| [Tilted shelf](parts/tilted-shelf) | For shoes and magazines. | [32 in](downloads/groma-tilted-shelf-32-in.zip), [24 in](downloads/groma-tilted-shelf-24-in.zip)*, [16 in](downloads/groma-tilted-shelf-16-in.zip)* |
+| [Shelf with a rail](parts/shelf-with-a-rail) | Hooks fit along its back edge. | [32 in](downloads/groma-shelf-with-a-rail-32-in.zip), [24 in](downloads/groma-shelf-with-a-rail-24-in.zip), [16 in](downloads/groma-shelf-with-a-rail-16-in.zip) |
+| [Lit shelf](parts/lit-shelf) | The front edge hides an LED strip. | [32 in](downloads/groma-lit-shelf-32-in.zip), [24 in](downloads/groma-lit-shelf-24-in.zip), [16 in](downloads/groma-lit-shelf-16-in.zip) |
+| [Tilted shelf](parts/tilted-shelf) | For shoes and magazines. | [32 in](downloads/groma-tilted-shelf-32-in.zip), [24 in](downloads/groma-tilted-shelf-24-in.zip), [16 in](downloads/groma-tilted-shelf-16-in.zip) |
 | [Display shelf](parts/display-shelf) | 15 degree lean. | [32 in](downloads/groma-display-shelf-32-in.zip), [24 in](downloads/groma-display-shelf-24-in.zip), [16 in](downloads/groma-display-shelf-16-in.zip) |
 | [Wine shelf](parts/wine-shelf) | Seven bottles. | [32 in](downloads/groma-wine-shelf-32-in.zip), [24 in](downloads/groma-wine-shelf-24-in.zip), [16 in](downloads/groma-wine-shelf-16-in.zip) |
+| [Glass shelf](parts/glass-shelf) | Fourteen glasses. | [32 in](downloads/groma-glass-shelf-32-in.zip), [24 in](downloads/groma-glass-shelf-24-in.zip), [16 in](downloads/groma-glass-shelf-16-in.zip) |
 | [Step shelf](parts/step-shelf) | Two levels. | [32 in](downloads/groma-step-shelf-32-in.zip), [24 in](downloads/groma-step-shelf-24-in.zip), [16 in](downloads/groma-step-shelf-16-in.zip) |
 | [Pot shelf](parts/pot-shelf) | Holes for pots. | [32 in](downloads/groma-pot-shelf-32-in.zip), [24 in](downloads/groma-pot-shelf-24-in.zip), [16 in](downloads/groma-pot-shelf-16-in.zip) |
-| [Valley shelf](parts/valley-shelf) | For books. | [32 in](downloads/groma-valley-shelf-32-in.zip), [24 in](downloads/groma-valley-shelf-24-in.zip)*, [16 in](downloads/groma-valley-shelf-16-in.zip)* |
+| [Valley shelf](parts/valley-shelf) | For books. | [32 in](downloads/groma-valley-shelf-32-in.zip), [24 in](downloads/groma-valley-shelf-24-in.zip), [16 in](downloads/groma-valley-shelf-16-in.zip) |
 | [Ridge shelf](parts/ridge-shelf) | For magazines and open books. | [32 in](downloads/groma-ridge-shelf-32-in.zip), [24 in](downloads/groma-ridge-shelf-24-in.zip), [16 in](downloads/groma-ridge-shelf-16-in.zip) |
 | [Bookend shelf](parts/bookend-shelf) | Bookends folded up from the shelf. | [32 in](downloads/groma-bookend-shelf-32-in.zip), [24 in](downloads/groma-bookend-shelf-24-in.zip) |
 | [Slide-on bookend](parts/slide-on-bookend) | Grips any plain shelf. | [zip](downloads/groma-slide-on-bookend.zip) |
@@ -58,8 +59,8 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Fork](parts/fork) | For a guitar or a broom. | [zip](downloads/groma-fork.zip) |
 | [Short bar](parts/short-bar) | A 5/8 in bar between two plates. | [zip](downloads/groma-short-bar.zip) |
 | [Long bar](parts/long-bar) | For towels. | [32 in](downloads/groma-long-bar-32-in.zip), [24 in](downloads/groma-long-bar-24-in.zip), [16 in](downloads/groma-long-bar-16-in.zip) |
-| [Slot bar](parts/slot-bar) | Takes hooks. No wall screws. | [32 in](downloads/groma-slot-bar-32-in.zip), [24 in](downloads/groma-slot-bar-24-in.zip)*, [16 in](downloads/groma-slot-bar-16-in.zip)* |
-| [Magnet board](parts/magnet-board) | Slots along the foot. | [32 in](downloads/groma-magnet-board-32-in.zip), [24 in](downloads/groma-magnet-board-24-in.zip)*, [16 in](downloads/groma-magnet-board-16-in.zip)* |
+| [Slot bar](parts/slot-bar) | Takes hooks. No wall screws. | [32 in](downloads/groma-slot-bar-32-in.zip), [24 in](downloads/groma-slot-bar-24-in.zip), [16 in](downloads/groma-slot-bar-16-in.zip) |
+| [Magnet board](parts/magnet-board) | Slots along the foot. | [32 in](downloads/groma-magnet-board-32-in.zip), [24 in](downloads/groma-magnet-board-24-in.zip), [16 in](downloads/groma-magnet-board-16-in.zip) |
 | [Upright, 48 in](parts/upright-48-in) | A slot every inch. | [zip](downloads/groma-upright-48-in.zip) |
 | [Upright, 24 in](parts/upright-24-in) | For low runs. | [zip](downloads/groma-upright-24-in.zip) |
 | [Upright, 16 in](parts/upright-16-in) | For one shelf. | [zip](downloads/groma-upright-16-in.zip) |
@@ -67,8 +68,7 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Level rail](parts/level-rail) | For hooks and pegs. | [zip](downloads/groma-level-rail.zip) |
 | [Aligner](parts/aligner) | For installing. Sets spacing and level. | [zip](downloads/groma-aligner.zip) |
 
-Not here yet, still being drawn: glass shelf, ash shelf, cabinets and TV mount.
+Not here yet, still being drawn: ash shelf, cabinets and TV mount.
 
 The lights here are the steel parts only. Lamps, cords and LED strips are bought ready-made.
 
-\* No shop has checked this width yet. The 32 in one has passed.
