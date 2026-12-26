@@ -43,6 +43,12 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Desk](parts/desk) | Ash top on two steel ends. | [zip](downloads/groma-desk.zip) |
 | [Screen bar](parts/screen-bar) | Across a 32 in bay. Takes a screen or an arm. | [zip](downloads/groma-screen-bar.zip) |
 | [Lamp arm](parts/lamp-arm) | Holds a pendant by its cord. | [zip](downloads/groma-lamp-arm.zip) |
+| [Wall washer](parts/wall-washer) | Lights the wall above it. | [32 in](downloads/groma-wall-washer-32-in.zip), [24 in](downloads/groma-wall-washer-24-in.zip), [16 in](downloads/groma-wall-washer-16-in.zip) |
+| [Lamp shelf](parts/lamp-shelf) | A slot at the back for the cord. | [24 in](downloads/groma-lamp-shelf-24-in.zip), [16 in](downloads/groma-lamp-shelf-16-in.zip) |
+| [Picture light](parts/picture-light) | Hangs on the level rail, over a frame. | [zip](downloads/groma-picture-light.zip) |
+| [Globe light](parts/globe-light) | For the level rail. | [zip](downloads/groma-globe-light.zip) |
+| [Reading light](parts/reading-light) | Hangs on one upright. | [zip](downloads/groma-reading-light.zip) |
+| [Line light](parts/line-light) | Upright, 31 3/4 in long. Two arms hold it. | [zip](downloads/groma-line-light.zip) |
 | [Long arm](parts/long-arm) | For timber. Used in pairs. | [zip](downloads/groma-long-arm.zip) |
 | [Coat hook](parts/coat-hook) | One flat piece of 1/4 in steel. | [zip](downloads/groma-coat-hook.zip) |
 | [Small hook](parts/small-hook) | For keys. 1 1/4 in deep. | [zip](downloads/groma-small-hook.zip) |
@@ -62,5 +68,7 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Aligner](parts/aligner) | For installing. Sets spacing and level. | [zip](downloads/groma-aligner.zip) |
 
 Not here yet, still being drawn: glass shelf, ash shelf, cabinets and TV mount.
+
+The lights here are the steel parts only. Lamps, cords and LED strips are bought ready-made.
 
 \* No shop has checked this width yet. The 32 in one has passed.
