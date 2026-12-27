@@ -26,6 +26,7 @@ Then open http://localhost:8000. The build only copies files: the site, plus the
 | `builder.html`, `builder.js`, `builder-shapes.json` | "Design your own". It loads when someone opens it. |
 | `room.js`, `room.css`, `room/` | The grid of renders. |
 | `shapes.json`, `hero.json` | The parts and the big wall as simplified shapes, made from the STEP files and a 3D scene. |
+| `needs.json` | What each part needs that is bought, with links. |
 | `models.json` | Which download belongs to which part and width, and whether it is a draft. |
 | `paints.json` | Approximate paint colors. |
 | `guide/` | The install guide, as pictures. |
