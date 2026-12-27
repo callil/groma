@@ -54,6 +54,8 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Crate arms](parts/crate-arms) | Hold a crate on slides. | [16 in](downloads/groma-crate-arms-16-in.zip) |
 | [Desk](parts/desk) | Ash top on two steel ends. | [zip](downloads/groma-desk.zip) |
 | [Screen bar](parts/screen-bar) | Across a 32 in bay. Takes a screen or an arm. | [zip](downloads/groma-screen-bar.zip) |
+| [Thin screen bar](parts/thin-screen-bar) | Across a 32 in bay. Takes a screen, not an arm. | [zip](downloads/groma-thin-screen-bar.zip) |
+| [Wire clip](parts/wire-clip) | Hooks on the rail and holds a cord. Right and left. | [zip](downloads/groma-wire-clip.zip) |
 | [Lamp arm](parts/lamp-arm) | Holds a pendant by its cord. | [zip](downloads/groma-lamp-arm.zip) |
 | [Wall washer](parts/wall-washer) | Lights the wall above it. | [32 in](downloads/groma-wall-washer-32-in.zip), [24 in](downloads/groma-wall-washer-24-in.zip), [16 in](downloads/groma-wall-washer-16-in.zip) |
 | [Lamp shelf](parts/lamp-shelf) | A slot at the back for the cord. | [24 in](downloads/groma-lamp-shelf-24-in.zip), [16 in](downloads/groma-lamp-shelf-16-in.zip) |
