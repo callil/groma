@@ -32,7 +32,7 @@ let s0=0,sIn=0;const TOP=()=>phone()?90:62
 /* a part's name steps aside while it would run into the words along the top or the bottom */
 const aside=s=>{const lo=phone()?84:54,hi=H-(phone()?80:104);for(const q of tops){const y=q.y-s,o=y<lo-q.h||y+q.h>hi?0:1;if(o!=q.o){q.o=o;q.e.style.opacity=o}}}
 let tops=[];const measure=()=>{tops=[...$('caps').children,...$('tags').children].map(e=>({e,y:parseFloat(e.style.top)||0,h:e.offsetHeight||(e.parentNode.id=='caps'?62:18),o:-1}))}
-function rolled(){if(!S)return;if(at_thing)point(null);const m=section();if(m!=mode&&!grab)return view(m);const s=gone(),d=s-s0;s0=s;const g=up(),y=s-g;$('tags').style.transform=$('caps').style.transform=`translate3d(0,${-y}px,0)`;$('caps').style.opacity=g?clamp(1-(g/HL-LAST*.5)/(LAST*.4)):1;aside(y);if(big!=(big=atTop()?1:0)){hover=null;stage.classList.toggle('big',!!big);words();marks()}if(split){stage.classList.toggle('lift',up()<HL*.93);if(lifted()&&(shot.hidden||!rolled.o))shoot()}if(up()||rolled.o){rolled.o=up();if(!go0)cam=home();paint()}if(!rolls()){if(here>=0&&Math.abs(s-sIn)>70)go(-1,1);room.roll(s);return}
+function rolled(){if(!S)return;if(at_thing)point(null);const m=section();if(m!=mode&&!grab)return view(m);const s=gone(),d=s-s0;s0=s;const g=up(),y=s-g;$('tags').style.transform=$('caps').style.transform=`translate3d(0,${-y}px,0)`;const seen_=clamp(1-(g/HL-LAST*.85)/(LAST*.6));$('caps').style.opacity=g?seen_:1;$('tags').style.opacity=g&&!split?seen_:'';aside(y);if(big!=(big=atTop()?1:0)){hover=null;stage.classList.toggle('big',!!big);words();marks()}if(split){stage.classList.toggle('lift',up()<HL*.93);if(lifted()&&(shot.hidden||!rolled.o))shoot()}if(up()||rolled.o){rolled.o=up();if(!go0)cam=home();paint()}if(!rolls()){if(here>=0&&Math.abs(s-sIn)>70)go(-1,1);room.roll(s);return}
   if(here>=0){if(Math.abs(s-sIn)>70&&!go0)go(-1,1)}else{if(!go0)cam=home();const f=at_(s);if(!big&&(phone()?mode=='wall'&&hover!=Math.round(f):hover!=null)){hover=phone()?Math.round(f):null;words();marks()}}
   since=performance.now();dirty=true;wake()}
 let movedAt=-1e4,pace=16,slow=0;addEventListener('scroll',()=>{movedAt=performance.now();rolled()},{passive:true})
@@ -42,7 +42,7 @@ let movedAt=-1e4,pace=16,slow=0;addEventListener('scroll',()=>{movedAt=performan
 const free=n=>phone()?{t:96,b:96,l:0,r:0}:n<0?{t:72,b:96,l:0,r:0}:{t:56,b:40,l:0,r:0}
 /* The whole wall comes first and fills the screen, seen from the front. The page then turns it to the angle of everything below, and goes down to the layouts. HL: how many px that takes; ZH: how high above them its floor is; up(): how many px are left of it */
 let HERO=[],TOP_=0,HL=0,ZH=0,big=0,rest_=calm?1:0;const YAW0=Math.sign(K.ISO[0])*.085;   // rest_: from 0 to 1, how far it has settled from straight on into its slight tilt
-const up=()=>S&&mode!='room'?Math.max(0,topOf('parts')-scrollY):0,LAST=.25,SOON=split?.08:.42,atTop=()=>up()>HL*SOON,top_=()=>up()>=HL-1,lifted=()=>split&&HL&&up()>0&&!top_()   // SOON: how much of it is left when the parts start to come up from below
+const up=()=>S&&mode!='room'?Math.max(0,topOf('parts')-scrollY):0,LAST=.14,SOON=split?.08:.5,atTop=()=>up()>HL*SOON,top_=()=>up()>=HL-1,lifted=()=>split&&HL&&up()>0&&!top_()   // SOON: how much of it is left when the parts start to come up from below
 
 /* where the wall is wider than the screen a finger drags it sideways: slid is how far, in mm */
 let slid=0,drift=0;const slack=()=>{const vw=W/Math.max(W/6900,.86*H/3850),c=-4000+vw/2+510*clamp((5000-vw)/2900);return vw>7000?[0,0]:[Math.min(0,-3990+vw/2-c),Math.max(0,3990-vw/2-c)]},slide_=x=>{const[a,b]=slack(),y=clamp(x,a,b);if(y!=x)drift=0;slid=y;if(!go0)cam=home();dirty=true}
@@ -50,7 +50,7 @@ function heroCam(u){const ph=phone(),K0=Math.max(W/6900,.86*H/3850),vw=W/K0,q=.2
   /* one move: it tilts from the first scroll, and has slid off the top before the tilt is done */
   const w=1-LAST,t=clamp(u/w),e=ease(t),r=ease(t*1.5),v=-HL*w/build.k/U[2],E=-20+HL*LAST/build.k/U[2]
   return{c:[lerp(c0[0],0,e),-100,E+v*(t-1)+(c0[2]-E+v)*(1-ease((t-.03)/.84))],k:Math.exp(lerp(Math.log(K0),Math.log(build.k),e)),yaw:lerp(YAW0*ease(rest_),K.ISO[0],r),pitch:lerp(q,K.ISO[1],r),deep:lerp(1700,230,e)}}
-const HS=1.25,TURN=.76,LIFT_=6300;
+const HS=1.05,TURN=.76,LIFT_=4350;   // LIFT_: how far the wall's floor is above the parts, in mm. Smaller, and the parts follow it sooner
 /* how far down the screen a line along the floor is (z up, y out from the wall) */
 const foot=(z,y)=>{const q=cam?.pitch??0;return Math.abs(cam?.yaw??9)<.16?H/2-((z-cam.c[2])*Math.cos(q)+(y-cam.c[1])*Math.sin(q))*cam.k:1e9}
 function home(){const g=up();if(split?g&&top_():g>HL*LAST)return heroCam(split?0:1-g/HL);const y=mode=='room'?long.parts:gone()-g;return{c:[0,-100,-20-y/build.k/U[2]],k:build.k}}
@@ -101,7 +101,7 @@ let near1=0,TAKEN=new Set
 
 /* ---------- words, and the sun's place in the day ---------- */
 function marks(){for(const e of document.querySelectorAll('#points input'))e.checked=+e.value==here;[...$('tags').children].forEach((e,i)=>e.classList.toggle('on',i==hover))}
-function words(){const n=here>=0?here:hover,L=list();$('name').textContent=big&&n==null?'Shelves for the whole wall.':n==null?({parts:'Parts',room:'Gallery'})[mode]:L[n][0];$('line').textContent=big&&n==null?'Steel. Hang it, move it, add to it.':n==null?({parts:'Click one to see it closer.',room:'Renders, not photographs. Click one to see it closer.'})[mode]:L[n][1];if(acts.k!=(acts.k=mode+here+'/'+bay))acts()}
+function words(){const n=here>=0?here:hover,L=list();$('name').textContent=big&&n==null?'Open-source wall shelving.':n==null?({parts:'Parts',room:'Gallery'})[mode]:L[n][0];$('line').textContent=big&&n==null?'Download the parts, change them, make them.':n==null?({parts:'Click one to see it closer.',room:'Renders, not photographs. Click one to see it closer.'})[mode]:L[n][1];if(acts.k!=(acts.k=mode+here+'/'+bay))acts()}
 function sun(h){hour=wrap(h);const m=clock(hour);if(m!=sun.m){sun.m=m;$('time').textContent=m;$('hour').value=hour;$('hour').setAttribute('aria-valuetext',m)}room?.hour(hour)}
 /* words and buttons sit on the paper, so they turn from black to pale when the paper under them does */
 let spots=null,painted=0;const dusk=y=>lifted()?K.look!='xray'&&y>shot.foot-HL+up()+6&&y<up()-6:big&&K.look!='xray'&&intro>1&&y>(foot(ZH,0)+6)&&y<foot(ZH,-3950)-6;   // over the black floor
@@ -118,7 +118,7 @@ function frame(T){
   if(split&&!shot.hidden){if(!down&&top_()&&T-movedAt>220)live_();else if(lifted()&&T-movedAt>250&&T-shot.t>200&&(Math.abs(hour-shot.h)>.05||intro<3.2||rest_<1))shoot()}
   if(tour&&grab!='sun'&&K.look!='ink'){/* blue night waits for the visitor to move the time */sun(hour+dt*.2);}
   if(drift&&!grab){slide_(slid+drift*dt);drift*=Math.exp(-dt*3.2);if(Math.abs(drift)<25)drift=0;if(!big)drift=0}
-  const e0=ex,a0=away,n0=near1,step=calm?1:dt/1.1;ex=split&&(up()||mode=='parts'&&e0<1&&here<0&&!Q.some(q=>q.src))?(top_()&&up()?0:1):clamp(ex+(mode=='parts'?step:-step*1.25));away=clamp(away+(mode=='room'?1:-1)*(calm?1:dt/.6));near1=clamp(near1+(mode=='parts'&&here>=0?1:-1)*(calm?1:dt/.7));let moved=ex!=e0||away!=a0||near1!=n0
+  const e0=ex,a0=away,n0=near1,step=calm?1:dt/1.1;ex=(up()||split&&mode=='parts'&&e0<1&&here<0)&&!Q.some(q=>q.src)?(up()>HL*(split?1-1/HL:.85)?0:1):clamp(ex+(mode=='parts'?step:-step*1.25));away=clamp(away+(mode=='room'?1:-1)*(calm?1:dt/.6));near1=clamp(near1+(mode=='parts'&&here>=0?1:-1)*(calm?1:dt/.7));let moved=ex!=e0||away!=a0||near1!=n0
   if(sifting){const x=calm?1:clamp((T-sifting)/650),e=ease(x);for(const q of Q){q.to=q.a.map((v,j)=>lerp(v,q.at[j],e));q.sz=lerp(q.as,q.big,e);q.on=lerp(q.ao,q.n>=0?1:0,e)}if(x>=1){sifting=0;Q=Q.filter(q=>q.n>=0)}moved=true}
   if(ex>0&&!TAKEN.size){for(const q of Q)if(q.src)TAKEN.add(q.src)}else if(!ex&&TAKEN.size)TAKEN.clear()
   if(go0&&go0.n<0&&(split?up():up()>HL*LAST)){go0=null;spin3=[0,0];cam=home();moved=true}
@@ -148,8 +148,13 @@ cv.onpointermove=e=>{if(down&&!down.t&&here<0&&mode!='room')return down.pan?pan(
 cv.onpointerup=e=>{if(!down)return;const d=down,dx=e.clientX-d.x,dy=e.clientY-d.y;down=null;if(split&&top_())live_();if(d.day){if(d.pan){grab=null;drift=calm||e.timeStamp-d.at>90?0:clamp(d.v,-9000,9000);since=performance.now();return wake()}return dayOff()}if(d.held)return;if(d.t)grab=null;if(Math.hypot(dx,dy)<8){turned=false;lifted()?0:big?tap(e):here<0?go(under(e),1):go(-1,1)}else if(!d.t&&Math.abs(dx)>40&&Math.abs(dx)>Math.abs(dy)&&here>=0)go((here+(dx<0?1:count()-1))%count(),1)};cv.onpointercancel=()=>{if(down?.day&&!down.pan)dayOff();down=null;grab=null}
 /* the same choices for a keyboard and a screen reader */
 function points(){$('points').innerHTML=`<label><input type="radio" name="stop" value="-1" checked>All of it</label>`+list().map((w,i)=>`<label><input type="radio" name="stop" value="${i}">${w[0]}</label>`).join('')}
-$('points').onchange=e=>go(+e.target.value,1);$('home').onclick=()=>scrollTo({top:0,behavior:calm?'instant':'smooth'});/* the time itself: a tap goes on to the next part of the day */
-let leap=0;$('when').onclick=e=>{e.preventDefault();if(!S)return;hold();const T=[8,13,18.4,21.5],a=hour,b=T.find(t=>t>hour+.4)??T[0]+24,n=++leap,t0=performance.now();(function f(){if(n!=leap||grab)return;const x=calm?1:clamp((performance.now()-t0)/1100);sun(a+(b-a)*ease(x));dirty=true;wake();if(x<1)requestAnimationFrame(f)})()}
+$('points').onchange=e=>go(+e.target.value,1);$('home').onclick=()=>scrollTo({top:0,behavior:calm?'instant':'smooth'});
+const when=$('when');let leap=0,held_=null
+/* click it and the day runs on to what it counts down to, sunrise or sunset. Press and drag sideways and the time goes along, an hour every 32 pixels */
+when.onclick=e=>{e.preventDefault();if(!S||when.dragged)return;hold();const a=hour,b=hour+(((hour>=RISE&&hour<SET?SET:RISE)-hour+24)%24||24)+.01,n=++leap,t0=performance.now();(function f(){if(n!=leap||grab)return;const x=calm?1:clamp((performance.now()-t0)/1400);sun(a+(b-a)*ease(x));dirty=true;wake();if(x<1)requestAnimationFrame(f)})()}
+when.onpointerdown=e=>{if(!S||e.button)return;when.dragged=false;leap++;held_={x:e.clientX,h:hour,id:e.pointerId}}
+when.onpointermove=e=>{if(!held_)return;const dx=e.clientX-held_.x;if(!when.dragged){if(Math.abs(dx)<4)return;when.dragged=true;held_.x=e.clientX;dim=null;hold();point(null);grab='sun';document.documentElement.classList.add('timing');try{when.setPointerCapture(held_.id)}catch{}return}sun(held_.h+dx/32);dirty=true;wake()}
+when.onpointerup=when.onpointercancel=()=>{if(!held_)return;held_=null;if(when.dragged){grab=null;document.documentElement.classList.remove('timing');since=performance.now();hold();wake()}};when.ondragstart=e=>e.preventDefault()
 $('hour').oninput=e=>{hold();sun(+e.target.value);wake()}
 /* the words over the parts, and what the wood is made of. Paint colors are Benjamin Moore's, from paint-color-engine (MIT), as near as a screen gets */
 const MATS=[['Black ash','Straight grain. For wood shelves, desks and cabinets.','#3b3633'],['Brown ash','Smoked. For wood shelves, desks and cabinets.','#7a6250'],['Hale Navy','HC-154','#434B56'],['Saybrook Sage','HC-114','#B1B7A2'],['Chantilly Lace','OC-65','#F4F6F1']];let mat=0
@@ -167,8 +172,8 @@ wood(...MATS[0],true)
 /* ---------- how it's drawn: a word beside the filters in Parts, and the cup of pencils on the big wall ---------- */
 const STYLES=[['room','Room','Soft light, and lamps after dark.'],['outline','Line','Drawn in line.'],['ink','Blue night','Line by day, blue by night.'],['color','Color','Everything in its own color.'],['clay','Clay','Light and shade, no lines.'],['xray','X-ray','See through, back edges too.']]
 const say=(a,b)=>{$('name').textContent=a;$('line').textContent=b;clearTimeout(say.t);say.t=setTimeout(words,2600)}
-function style(n,quiet){const[k,name,line]=STYLES[n];style.n=n;K.look=k;stage.dataset.look=k;$('look').textContent=name;$('look').title='How it is drawn';dirty=true;if(spots)paint();if(quiet)return;hold();say(name,line);wake()}
-$('look').onclick=()=>style((style.n+1)%STYLES.length);style(STYLES.findIndex(q=>q[0]==FIRST[0]),true)
+function style(n,quiet){const[k,name,line]=STYLES[n];style.n=n;K.look=k;stage.dataset.look=k;$('look').textContent=name;$('look').title='How it is drawn';$('drawn').textContent=name;dirty=true;if(spots)paint();if(quiet)return;hold();say(name,line);wake()}
+$('draw').onclick=$('look').onclick=()=>style((style.n+1)%STYLES.length);style(STYLES.findIndex(q=>q[0]==FIRST[0]),true)
 
 /* ---------- things on the whole wall: point at one and it moves, click it and you get its source, or its part ---------- */
 let THINGS=[],SYS=[],CARGO=[],BOOKS=[],book_=null,INFO={},glow=[],at_thing=null,dim=null
@@ -187,11 +192,13 @@ function hero_(h){const all=h.things.map(o=>({...o,e:0,v:0,t:0,a:0,items:HERO.fi
 /* what is under the pointer: of everything the line of sight goes through, the smallest */
 /* it stays on a thing until the pointer is well off it, or well inside another */
 function find(e){const q=find_(e,3),was=at_thing;if(was?.n>=0||q?.n>=0)return was?.n>=0&&e.pointerType!='mouse'&&find_(e,9,[was])?was:q;return was&&q!=was&&find_(e,9,[was])&&!(q&&find_(e,-4,[q]))?was:q}
+/* plain furnishings, like the stump, the ladder and the boxes, don't answer: only what has a source to open or something to do */
+const live=q=>/^d:/.test(q.key)||CUP.test(q.key)||LAMPS.test(q.key)||!!MOVES[q.key]?.tap||!!info(q)?.url
 /* a book's own spine, unless something stands in front of it or a door hides it */
 function find_(e,near,only){const b=stage.getBoundingClientRect(),x=(e.clientX-b.left-W/2)/cam.k,y=(e.clientY-b.top-H/2)/cam.k,V=K.view(cam.yaw??K.ISO[0],cam.pitch??K.ISO[1]),o=[0,1,2].map(a=>cam.c[a]+V[a]*x+V[3+a]*y-(a==2?ZH:0)),d=[V[6],V[7],V[8]],pad=(phone()&&near>0?9:near)/cam.k;let best=null,least=1e12;const hit=(q,pad)=>{let t0=-1e9,t1=1e9;for(let a=0;a<3;a++){if(Math.abs(d[a])<1e-9){if(o[a]<q.lo[a]-pad||o[a]>q.hi[a]+pad)return 0;continue}const m=(q.lo[a]-pad-o[a])/d[a],n=(q.hi[a]+pad-o[a])/d[a];t0=Math.max(t0,Math.min(m,n));t1=Math.min(t1,Math.max(m,n))}return t0<=t1}
-  for(const L of only?[only]:[THINGS,SYS,CARGO.filter(c=>c.rides.e>.6)])for(const q of L)
+  for(const L of only?[only]:[THINGS.filter(live),SYS,CARGO.filter(c=>c.rides.e>.6)])for(const q of L)
     if(hit(q,pad)){const s=(q.hi[0]-q.lo[0])*(q.hi[2]-q.lo[2]);if(s<least){least=s;best=q}}
-  if(!only&&near>=0){let b=null,n=1e9;const near_=best?.key?1:8/cam.k;/* the plain books between named ones lean on their neighbor, so the cursor stays put along a row */for(const q of BOOKS)if(hit(q,near_)){const m=Math.abs(o[0]+d[0]*(q.lo[1]-o[1])/d[1]-q.at[0]);if(m<n){n=m;b=q}}if(b&&![...THINGS,...SYS].some(q=>(q.key||/^(Display|Cabinet|Drawer)/.test(q.name))&&q.lo[1]<b.lo[1]+20&&hit(q,0)))return b}
+  if(!only&&near>=0){let b=null,n=1e9;const near_=best?.key?1:8/cam.k;/* the plain books between named ones lean on their neighbor, so the cursor stays put along a row */for(const q of BOOKS)if(hit(q,near_)){const m=Math.abs(o[0]+d[0]*(q.lo[1]-o[1])/d[1]-q.at[0]);if(m<n){n=m;b=q}}if(b&&![...THINGS.filter(live),...SYS].some(q=>(q.key||/^(Display|Cabinet|Drawer)/.test(q.name))&&q.lo[1]<b.lo[1]+20&&hit(q,0)))return b}
   return best}
 function point(q,e){if(q===at_thing)return;const was_=at_thing;at_thing=q;if(q?.n>=0&&!q.items.length){const i=q.i_??=book_(q.n);q.items=[{i,x:i.p[0],y:i.p[1]}];i.p[1]-=.6;i.p[2]=ZH+i.z0;i.size=1;HERO.push(i)}tell(q,e);glow=[];K.hot=null;if(q){const kin=was_&&(q.rides==was_||was_.rides==q);since=performance.now();if(!kin)q.t=since;if(!q.key){const V=K.view(cam.yaw??K.ISO[0],cam.pitch??K.ISO[1]),n=V[7]<0?9:-9,at=q.at.map((v,a)=>v+V[6+a]*n+(a==2?ZH:0));glow=q.up?Array.from({length:q.up},(_,i)=>K.upright(at[0],at[2]+i*1219.2,true)).flat().map(i=>({...i,p:[i.p[0],i.p[1]+V[7]*n,i.p[2]]})):[{m:q.m,p:at}];K.hot=new Set(glow)}else if(/^d:/.test(q.key)||q.n>=0)K.hot=new Set(q.items.map(x=>x.i))}{const on=q&&(partIn(q)||CUP.test(q.key)||MOVES[q.key]?.tap||info(q)?.url);clearTimeout(point.t);if(on)cv.dataset.on=1;else point.t=setTimeout(()=>cv.dataset.on='',140)}words();dirty=true;wake()}
 const info=q=>INFO[q.key?.replace(/^d:|:\d$/g,'')],partIn=q=>q.key?/^d:unit/.test(q.key)?['Drawer unit',24]:null:[q.name,q.w],partNo=n=>PARTS.findIndex(p=>p[1]==n),CUP=/^toolcan/
