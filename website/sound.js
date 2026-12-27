@@ -31,7 +31,7 @@ b.onclick=()=>{const q=!quiet;try{localStorage.setItem(KEY,q?'1':'0')}catch{}dis
 /* a drawer or a door knocks when it comes to its stop, and is heard again when it shuts */
 const OPENS=/^d:|^cab|door/i,LAMP=/^(tasklamp|catlamp|ramulus)/,moving=new Map;let watching=false
 const watch=()=>{for(const[o,m]of moving){m.top=Math.max(m.top,o.e);if(!m.knocked&&o.e>.97){m.knocked=true;tock(.8)}
-    if(o.key!=thing&&o.e<.06){if(m.top>.15)clunk(.35);moving.delete(o)}}
+    if((o.key??o.name)!=thing&&o.e<.06){if(m.top>.15)clunk(.35);moving.delete(o)}}
   if(watching=moving.size>0)requestAnimationFrame(watch)}
 let thing=null,at=null,hour=0,lamp=0
 function heard(){if(!window.S_||!window.site_)return;const t=site_.thing()??null,n=site_.at(),was=at;at=n
