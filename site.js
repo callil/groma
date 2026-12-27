@@ -10,7 +10,7 @@ const PARTS=[[['twoway'],'Two-way shelf','3/16 in steel. Hangs either way up.',1
  [['wash','washbar'],'Wall washer','Lights the wall above it.',5],[['lampshelf'],'Lamp shelf','A slot at the back for the cord.',5],[['piclight','picbar'],'Picture light','Hangs on the level rail, over a frame.',5],[['globeshelf','globesocket','globebulb'],'Globe light','For the level rail.',5],[['reading','readbody','readlens'],'Reading light','Hangs on one upright.',5],[['linearm',['linearm',0,635],'linebody','linecover'],'Line light','Upright, 31 3/4 in long. Two arms hold it.',5],
  [['front'],'Upright, 48 in','A slot every inch. One end shown.',6],[['fronts24'],'Upright, 24 in','For low runs.',6],[['fronts16'],'Upright, 16 in','For one shelf.',6],[['back'],'Back plate','Screws to the wall. One end shown.',6],[['levelfront'],'Level rail','For hooks and pegs. One end shown.',6],[['key'],'Joining key','Joins two back plates end to end.',6],[['aligner','level'],'Aligner','For installing. Sets spacing and level.',6]]
 /* Horizon Time, by Paragon Day: how long until the sun next sets or rises. Here it rises at 6:24 and sets at 19:18. */
-const{RISE,SET}=K,wrap=h=>((h%24)+24)%24,clock=h=>{h=wrap(h);const day=h>=RISE&&h<SET,m=Math.round(((day?SET:RISE)-h+24)%24*60);return`−${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} ${day?'tilset':'tilrise'}`}
+const{RISE,SET}=K,wrap=h=>((h%24)+24)%24,clock=(h,by=1)=>{h=wrap(h);const day=h>=RISE&&h<SET,m=Math.ceil(((day?SET:RISE)-h+24)%24*60/by-.5/by)*by;return`−${Math.floor(m/60)}:${String(m%60).padStart(2,'0')} ${day?'tilset':'tilrise'}`}
 /* long plates are shown by one end, and the slide pulled out (mm), or they can't be made out at this size */
 const END={front:'front~',back:'back~',levelfront:'levelfront~',levelback:'levelback~'},PULLED={dr_middle:[0,-90,0],dr_inner:[0,-180,0]},OPEN=165   // how far a drawer comes out (mm)
 const V=K.view(...K.ISO),U=[Math.SQRT1_2,-1/Math.sqrt(6),2/Math.sqrt(6)],spot=(u,v)=>{const x=u/U[0];return[x,(v-x*U[1])/U[2]]}   // a place on the wall that lands u right and v up on screen
@@ -102,7 +102,8 @@ let near1=0,TAKEN=new Set
 /* ---------- words, and the sun's place in the day ---------- */
 function marks(){for(const e of document.querySelectorAll('#points input'))e.checked=+e.value==here;[...$('tags').children].forEach((e,i)=>e.classList.toggle('on',i==hover))}
 function words(){const n=here>=0?here:hover,L=list();$('name').textContent=big&&n==null?'Open-source modular shelving system.':n==null?({parts:'Parts',room:'Gallery'})[mode]:L[n][0];$('line').textContent=big&&n==null?'Download the files, change them, have them made on demand.':n==null?({parts:'Click one to see it closer.',room:'Renders, not photographs. Click one to see it closer.'})[mode]:(mode=='parts'?L[n][1]+how(n):L[n][1]);if(acts.k!=(acts.k=mode+here+'/'+bay))acts()}
-function sun(h){hour=wrap(h);const m=clock(hour);if(m!=sun.m){sun.m=m;$('time').textContent=m;$('hour').value=hour;$('hour').setAttribute('aria-valuetext',m)}room?.hour(hour);$('hh').setAttribute('transform',`rotate(${hour*30%360} 8 8)`);$('mm').setAttribute('transform',`rotate(${hour*360%360} 8 8)`)}
+/* the hours pass in half hours, or the minutes race by and read as a seconds countdown. By hand it is to the minute */
+function sun(h,exact){hour=wrap(h);const m=clock(hour,exact||grab=='sun'?1:30);if(m!=sun.m){sun.m=m;$('time').textContent=m;$('hour').value=hour;$('hour').setAttribute('aria-valuetext',m)}room?.hour(hour);$('hh').setAttribute('transform',`rotate(${hour*30%360} 8 8)`);$('mm').setAttribute('transform',`rotate(${hour*360%360} 8 8)`)}
 /* words and buttons sit on the paper, so they turn from black to pale when the paper under them does */
 let spots=null,painted=0;const dusk=y=>lifted()?K.look!='xray'&&y>shot.foot-HL+up()+6&&y<up()-6:big&&K.look!='xray'&&intro>1&&y>(foot(ZH,0)+6)&&y<foot(ZH,-3950)-6;   // over the black floor
 /* how flat the paper is: the light across it fades out while the wall scrolls away */
@@ -111,7 +112,7 @@ function paint(){{const L=K.tone(hour).slice(0,3),f=K.paperAt(L,1),n=1-ease((K.l
   painted=performance.now();const s=gone();for(const q of spots){const y=q.y-(q.c?s:0),t=clamp(q.x/W*2-1+(.5-y/H)*.5,-1,1),p=dusk(y)||K.luma(K.tone(hour+t*(1-flat_())*K.SPREAD))<K.FLIPS;if(p!=q.p)q.e.classList.toggle('pale',q.p=p)}}
 
 /* ---------- each frame ---------- */
-let drawn=0,pk=-1,last=0,running=false,seen=true,nk=-1;const wake=()=>{if(!running&&seen&&S){running=true;last=performance.now();requestAnimationFrame(frame)}}
+let drawn=0,pk=-1,last=0,running=false,seen=true,covered=false,nk=-1;const wake=()=>{if(!running&&seen&&!covered&&S){running=true;last=performance.now();requestAnimationFrame(frame)}}
 /* the day goes by itself, two minutes long, and waits a little after a touch */
 const hold=(ms=9000)=>{tour=false;clearTimeout(hold.t);if(!calm)hold.t=setTimeout(()=>{tour=true;since=performance.now();wake()},ms)}
 function frame(T){
@@ -131,7 +132,7 @@ function frame(T){
   if(stir(dt,T))moved=true
   if(moved||dirty)scatter();if(Math.abs(hour-nk)>.004){const quiet=phone()&&!moved&&!dirty&&!grab;if(!quiet||T-drawn>60){nk=hour;moved=true}}if(T-painted>140&&Math.abs(hour-pk)>.02){pk=hour;paint()}stage.classList.toggle('laid',(mode=='parts'||lifted())&&ex==1&&here<0&&!go0&&!sifting)
   if(moved||dirty){dirty=false;drawn=T;cam.veil=null;cam.floor=HL&&up()&&!lifted()?ZH:undefined;cam.under=TOP_;cam.flat=flat_();S.draw([...(up()&&(split?top_():1-up()/HL<(1-LAST)*(TURN+.06))?HERO:[]),...(ex>0?Q:[]),...glow],cam,hour)}else S.warm()
-  if(drift||tour||sifting||go0||anim.length||intro<3.2||grab||dirty||moved)requestAnimationFrame(frame);else running=false}
+  if(seen&&!covered&&(drift||tour||sifting||go0||anim.length||intro<3.2||grab||dirty||moved))requestAnimationFrame(frame);else running=false}   // out of sight or under the builder it rests
 let turned=false
 function shoot(){if(!split||!HL||!W)return;const c=heroCam(0);c.floor=ZH;c.under=TOP_;S.draw([...HERO,...glow],c,hour);if(shot.width!=cv.width||shot.height!=cv.height){shot.width=cv.width;shot.height=cv.height}shot.getContext('2d').drawImage(cv,0,0);shot.hidden=false;shot.h=hour;shot.t=performance.now();shot.foot=H/2-((0-c.c[2]+ZH)*Math.cos(c.pitch)+(0-c.c[1])*Math.sin(c.pitch))*c.k;dirty=true}
 const live_=()=>{if(split&&!shot.hidden){shot.hidden=true;dirty=true;wake()}}
@@ -154,7 +155,7 @@ function points(){$('points').innerHTML=`<label><input type="radio" name="stop" 
 $('points').onchange=e=>go(+e.target.value,1);$('home').onclick=()=>scrollTo({top:0,behavior:calm?'instant':'smooth'});
 /* the tiny clock turns day into night and night into day */
 let leap=0;$('flip').onclick=()=>{if(!S)return;dim=null;hold(6000);const a=hour,b=a+(((a>=RISE+1&&a<SET-.5?NIGHT:11)-a+24)%24),n=++leap,t0=performance.now();(function f(){if(n!=leap||grab)return;const x=calm?1:clamp((performance.now()-t0)/1600);sun(a+(b-a)*ease(x));dirty=true;wake();if(x<1)requestAnimationFrame(f)})()}
-$('hour').oninput=e=>{hold();sun(+e.target.value);wake()}
+$('hour').oninput=e=>{hold();sun(+e.target.value,true);wake()}
 /* the words over the parts, and what the wood is made of. Paint colors are Benjamin Moore's, from paint-color-engine (MIT), as near as a screen gets */
 const MATS=[['Black ash','Straight grain. For wood shelves, desks and cabinets.','#3b3633'],['Brown ash','Smoked. For wood shelves, desks and cabinets.','#7a6250'],['Hale Navy','HC-154','#434B56'],['Saybrook Sage','HC-114','#B1B7A2'],['Chantilly Lace','OC-65','#F4F6F1']];let mat=0
 const painted_=c=>`Painted front. Benjamin Moore ${c}. Screen color is approximate.`
@@ -300,7 +301,7 @@ new IntersectionObserver(e=>{seen=e[0].isIntersecting;wake()}).observe(stage);ne
 {const c=K.tone(FIRST[1],FIRST[0]).slice(0,3).map(v=>Math.round(v*255));document.documentElement.style.setProperty('--wait',`rgb(${c})`);}   /* the page waits in the color it opens in; index.html holds the same color for the first moment */
 points();words();sun(hour);W=stage.clientWidth;H=stage.clientHeight;paint()
 Wall(cv).then(async s=>{try{const h=await s.hero();HERO=h.items;hero_(h);}catch(e){console.error(e)}S=window.S_=s;big=HERO.length&&scrollY-run.offsetTop<(split?innerHeight:H*HS)*(1-SOON)?1:0;stage.classList.toggle('big',!!big);W=0;if(calm)intro=5;else if(big)intro=1.8;requestAnimationFrame(()=>requestAnimationFrame(()=>{stage.classList.add('on');setTimeout(()=>document.documentElement.classList.remove('wait'),600)}));size();wake()}).catch(e=>{console.error(e);stage.classList.add('flat');document.documentElement.classList.remove('wait');style(1,true);sun(9.5);paint()})
-window.site_={hour:()=>hour,away(on){seen=!on&&stage.getBoundingClientRect().bottom>0;dirty=true;wake()},go,all:()=>[THINGS,SYS,BOOKS],book:()=>at_thing?.items,zh:()=>ZH,parts:()=>topOf('parts'),find,point,cam:()=>cam,thing:()=>at_thing?.key??at_thing?.name,sun(h){hold();sun(h);wake()},view,at:()=>[mode,here,+hour.toFixed(2),hover,+ex.toFixed(2)],calm(){tour=false;clearTimeout(hold.t);intro=5;rest_=1;if(up()&&!go0)cam=home();for(const i of HERO)i.size=1;for(const i of I){i.grow=1;i.y=0}dirty=true;wake()},still:()=>!running}
+window.site_={hour:()=>hour,away(on){covered=on||document.documentElement.classList.contains('b-open');seen=stage.getBoundingClientRect().bottom>0;dirty=true;wake()},go,all:()=>[THINGS,SYS,BOOKS],book:()=>at_thing?.items,zh:()=>ZH,parts:()=>topOf('parts'),find,point,cam:()=>cam,thing:()=>at_thing?.key??at_thing?.name,sun(h){hold();sun(h);wake()},view,at:()=>[mode,here,+hour.toFixed(2),hover,+ex.toFixed(2)],calm(){tour=false;clearTimeout(hold.t);intro=5;rest_=1;if(up()&&!go0)cam=home();for(const i of HERO)i.size=1;for(const i of I){i.grow=1;i.y=0}dirty=true;wake()},still:()=>!running}
 
 }
 {

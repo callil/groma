@@ -814,18 +814,30 @@ const spots = new Map; let pinch = null, down = null
 const at = e => { const b = $('live').getBoundingClientRect(); return [e.clientX - b.left, e.clientY - b.top] }
 const objectOf = o => o.t ? ['thing', o.t] : o.p ? ['part', o.p] : o.h ? ['hook', o.h] : o.b ? ['bay', o.b] : ['rail', o.r]
 function press(e) {
-  if (e.button > 0) return; $('builder').classList.remove('keys'); wakeSound(); const c = $('live'); c.focus({ preventScroll: true }); spots.set(e.pointerId, at(e)); try { c.setPointerCapture(e.pointerId) } catch { }
+  if (e.button > 0 || e.ctrlKey && e.pointerType == 'mouse') return; $('builder').classList.remove('keys'); wakeSound(); const c = $('live'); c.focus({ preventScroll: true }); spots.set(e.pointerId, at(e)); try { c.setPointerCapture(e.pointerId) } catch { }
   if (spots.size == 2) { if (drag && drag.type != 'look') return; const [a, b] = [...spots.values()]; drag = null; down = null; pinch = { d: Math.hypot(a[0] - b[0], a[1] - b[1]), zoom: eye.zoom, feet: photo?.feet, m: [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2] }; return }
   const [x, y] = at(e); down = { x, y, id: e.pointerId, o: pick(x, y), yaw: eye.yaw, pitch: eye.pitch, px: photo?.x, py: photo?.y }; hover = down.o; wake()
 }
 function slide(e) {
   const [x, y] = at(e); if (spots.has(e.pointerId)) spots.set(e.pointerId, [x, y])
   if (pinch && spots.size == 2) { const [a, b] = [...spots.values()], r = Math.hypot(a[0] - b[0], a[1] - b[1]) / pinch.d; if (photo) { photo.feet = clamp(Math.round(pinch.feet / r * 4) / 4, 4, 30); fitPhoto() } else eye.zoom = clamp(pinch.zoom * r, .5, 4); return wake() }
-  if (!down) { if (e.pointerType == 'mouse' && !drag) { const o = e.target == $('live') ? pick(x, y) : null, same = (a, b) => a == b || a && b && ['p', 't', 'b', 'r', 'h', 'door'].every(k => a[k] == b[k]); if (!same(o, hover)) { hover = o; $('live').style.cursor = o ? 'grab' : photo ? 'move' : ''; wake() } } return }
+  if (down && e.pointerType == 'mouse' && !(e.buttons & 1)) letGo()   // the button came up where the page couldn't see it
+  if (!down) { if (e.pointerType == 'mouse' && !drag) { if (!over) requestAnimationFrame(point); over = [x, y] } return }
   if (e.pointerId != down.id) return
   if (!drag && Math.hypot(x - down.x, y - down.y) > (e.pointerType == 'mouse' ? 5 : 9)) { if (down.o) { const [t, o] = objectOf(down.o); begin(t, o, down.x, down.y); if (t == 'part') o.keep = 1 } else drag = { type: 'look' } }
   if (!drag) return
   if (drag.type == 'look') { if (photo) { photo.x = down.px + x - down.x; photo.y = down.py + y - down.y } else { eye.yaw = clamp(down.yaw - (x - down.x) * .004, -1.05, 1.05); eye.pitch = clamp(down.pitch + (y - down.y) * .003, 0, .8) } wake() } else { drag.p = [x, y]; if (!drag.busy) { drag.busy = 1; requestAnimationFrame(() => { if (drag?.p) { drag.busy = 0; move(...drag.p) } }) } }
+}
+/* what the mouse is on, looked up once a frame however often it reports. The cursor is a hand everywhere on the wall, since empty wall turns the view: a cursor that changes at every edge flickers */
+let over = null
+function point() {
+  const q = over; over = null; if (!q || !opened || down || drag || !cam) return
+  const o = pick(...q), same = (a, b) => a == b || a && b && ['p', 't', 'b', 'r', 'h', 'door'].every(k => a[k] == b[k]); if (!same(o, hover)) { hover = o; wake() }
+}
+/* a press whose end never arrived: another window came to the front, or a menu opened */
+function letGo() {
+  spots.clear(); pinch = null; down = null; over = null; hover = null
+  if (drag?.type == 'look') drag = null; else if (drag) drop(); wake()
 }
 function release(e) {
   spots.delete(e.pointerId); if (pinch) { if (!spots.size) pinch = null; down = null; return }
@@ -837,17 +849,17 @@ function release(e) {
 }
 /* from the tray: up and out picks a part up, along it scrolls, and a tap hangs it */
 function trayPress(e) {
-  const b = e.target.closest('button'); if (!b || e.button > 0) return; wakeSound(); const x = e.clientX, y = e.clientY, touch = e.pointerType != 'mouse'; let on = false
-  const mv = q => { if (q.pointerId != e.pointerId) return; const dx = q.clientX - x, dy = q.clientY - y; if (!on) { if (Math.hypot(dx, dy) < 7) return; if (touch && Math.abs(dx) > Math.abs(dy) * 1.2) return; on = true; b.skip = 1; const [t, o] = make(b.k); begin(t, o, ...at(q), true); drag.at = null } drag.p = at(q); if (!drag.busy) { drag.busy = 1; requestAnimationFrame(() => { if (drag?.p) { drag.busy = 0; move(...drag.p) } }) } q.preventDefault() }
-  const up = q => { if (q.pointerId != e.pointerId) return; removeEventListener('pointermove', mv); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (on && drag) { move(...at(q)); drop() } setTimeout(() => b.skip = 0, 50) }
-  addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up)
+  const b = e.target.closest('button'); if (!b || e.button > 0) return; wakeSound(); const x = e.clientX, y = e.clientY, touch = e.pointerType != 'mouse'; let on = false, last_ = [x, y]
+  const mv = q => { if (q.pointerId != e.pointerId) return; if (!touch && !(q.buttons & 1)) return up(q); last_ = [q.clientX, q.clientY]; const dx = q.clientX - x, dy = q.clientY - y; if (!on) { if (Math.hypot(dx, dy) < 7) return; if (touch && Math.abs(dx) > Math.abs(dy) * 1.2) return; on = true; b.skip = 1; const [t, o] = make(b.k); begin(t, o, ...at(q), true); drag.at = null } drag.p = at(q); if (!drag.busy) { drag.busy = 1; requestAnimationFrame(() => { if (drag?.p) { drag.busy = 0; move(...drag.p) } }) } q.preventDefault() }
+  const up = q => { if (q.pointerId != e.pointerId) return; removeEventListener('pointermove', mv); removeEventListener('blur', lost); removeEventListener('pointerup', up); removeEventListener('pointercancel', up); if (on && drag) { move(...at(q)); drop() } setTimeout(() => b.skip = 0, 50) }
+  const lost = () => up({ pointerId: e.pointerId, clientX: last_[0], clientY: last_[1] }); addEventListener('blur', lost); addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up)
 }
 function keys(e) {
   if (window.Order?.on) { if (e.key == 'Escape') Order.close(); return }
   if (opened) $('builder').classList.add('keys')
   if (!opened || !$('start').hidden) { if (opened && e.key == 'Escape') back(); return }
   if ((e.metaKey || e.ctrlKey) && e.key == 'z') { e.preventDefault(); return undo() }
-  if (e.key == 'Escape') { if (drag) { const s = drag.before; drag = null; down = null; if (s) set(JSON.parse(s)); $('builder').classList.remove('holding', 'bin'); return rest() } return Builder.close() }
+  if (e.key == 'Escape') { if (drag) { const s = drag.before; drag = null; down = null; spots.clear(); if (s) set(JSON.parse(s)); document.body.classList.remove('b-hold'); $('builder').classList.remove('holding', 'bin'); return rest() } return Builder.close() }
   if (document.activeElement != $('live')) return
   const all = design.bays.flatMap(b => b.parts.slice().sort((a, c) => c.j - a.j).map(p => ({ p }))), n = all.findIndex(o => o.p == picked?.p), p = picked?.p, b = p && bayOf(p)
   if (/^Arrow(Left|Right)$/.test(e.key) && all.length) { picked = hover = all[(n + (e.key == 'ArrowRight' ? 1 : all.length - 1) + (n < 0 ? 1 : 0)) % all.length]; say(KINDS[picked.p.kind].n, describe(picked.p, bayOf(picked.p)) + '.') }
@@ -871,7 +883,7 @@ async function start() {
   const soon = f => e => ready.then(() => opened && f(e), () => { })
   $('pick').onclick = soon(layouts); $('again').onclick = soon(resume); $('file').onchange = soon(e => { usePhoto(e.target.files[0]); e.target.value = '' })
   fill = await Promise.resolve(fill).catch(e => { console.error(e); return null }); S = await Wall($('live'), opt); D = S.D; for (const m in fill?.[3]) D.shapes[m] ??= fill[3][m]; D.shapes.b_floor ??= floorShape(); learn()
-  const c = $('live'); c.addEventListener('pointerdown', press); c.addEventListener('pointermove', slide); c.addEventListener('pointerup', release); c.addEventListener('pointercancel', release); c.addEventListener('pointerleave', () => { if (!down && hover) { hover = null; wake() } })
+  const c = $('live'); c.addEventListener('pointerdown', press); c.addEventListener('pointermove', slide); c.addEventListener('pointerup', release); c.addEventListener('pointercancel', release); c.addEventListener('pointerleave', () => { over = null; if (!down && hover) { hover = null; wake() } }); addEventListener('blur', () => { if (opened && down) letGo() })
   c.addEventListener('wheel', e => { e.preventDefault(); if (photo) { photo.feet = clamp(photo.feet * Math.exp(e.deltaY * .0008), 4, 30); photo.feet = Math.round(photo.feet * 4) / 4; fitPhoto() } else eye.zoom = clamp(eye.zoom * Math.exp(-e.deltaY * .0012), .5, 4); wake() }, { passive: false })
   $('tiles').addEventListener('pointerdown', trayPress); $('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.skip) place(b.k) }); $('tiles').addEventListener('dragstart', e => e.preventDefault())
   $('tiles').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('tiles').scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
