@@ -12,7 +12,7 @@ STEP files, in millimeters. Each download also holds a note that says it is a dr
 | [Cabinet, drop front](cabinet-drop-front) | 24 in bay. | [24 in](downloads/groma-cabinet-drop-front-24-in-draft.zip) |
 | [Cabinet, tip-out bins](cabinet-tip-out-bins) | 24 in bay. | [24 in](downloads/groma-cabinet-tip-out-bins-24-in-draft.zip) |
 | [Open cabinet](open-cabinet) | 24 in bay. | [24 in](downloads/groma-open-cabinet-24-in-draft.zip) |
-| [TV mount](tv-mount) | Across a 32 in bay. | [zip](downloads/groma-tv-mount-draft.zip) |
 | [Cabinet, lift-up](cabinet-lift-up) | 24 in bay. | [24 in](downloads/groma-cabinet-lift-up-24-in-draft.zip) |
+| [TV mount](tv-mount) | Across a 32 in bay. | [zip](downloads/groma-tv-mount-draft.zip) |
 
 When a draft is finished it moves to [parts](../parts). Changes are welcome: see [CONTRIBUTING](../CONTRIBUTING.md).
