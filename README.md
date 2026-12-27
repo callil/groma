@@ -2,7 +2,15 @@
 
 STEP files (in millimeters) for Groma, a steel wall shelving system. Any CAD program can open them. See the parts drawn live on the [Groma site](https://claude.ai/artifact/G4gJcz6J7Hi3deVpfRXx4Q).
 
-**Nothing here has been load tested.** Check a part yourself before you hang anything on it.
+**Nothing here has been fabricated or load tested yet.** The files are drawings. Order one piece first, and check it before you hang anything on it.
+
+## Getting parts made
+
+The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](https://www.oshcut.com/), [SendCutSend](https://sendcutsend.com/) or a similar shop, which cuts and bends single pieces. Check that shop's limits for the metal and thickness.
+
+## Changing parts
+
+Anyone can change these parts and send changes back, as an issue or a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
 The picture-by-picture story of how it got here is in [iterations](iterations).
 
