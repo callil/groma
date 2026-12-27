@@ -21,6 +21,8 @@ Then open http://localhost:8000. The build only copies files: the site, plus the
 | `wall.js` | Draws everything: light through the day, shadows, outlines and the drawing styles. |
 | `site.js` | Scrolling, the camera, the time of day, pointing and clicking, the parts list and downloads. |
 | `moves.js` | How each object on the wall moves. |
+| `screen.js` | The screen on the desk and its icon editor. |
+| `sound.js` | Sounds, made on the spot, and the mute button. |
 | `books.js`, `books.json` | Covers for records and books, and what each one is. |
 | `objects.json` | What each object on the wall is, who made it, and a link. |
 | `builder.html`, `builder.js`, `builder-shapes.json` | "Design your own". It loads when someone opens it. |

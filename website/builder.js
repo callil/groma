@@ -519,7 +519,7 @@ function pick(sx, sy) {
 }
 
 /* ---------- sound: made on the spot, a tick for each slot and a clunk for steel on steel ---------- */
-let ac = null, quiet = false
+let ac = null, quiet = false; try { quiet = localStorage.getItem('groma-quiet') == '1' } catch { }   // one mute with the rest of the page (sound.js)
 const ping = (f, g, len, type = 'sine') => { if (quiet || !ac) return; const t = ac.currentTime, o = ac.createOscillator(), a = ac.createGain(); o.type = type; o.frequency.setValueAtTime(f, t); a.gain.setValueAtTime(g, t); a.gain.exponentialRampToValueAtTime(1e-4, t + len); o.connect(a).connect(ac.destination); o.start(t); o.stop(t + len) }
 const tick = () => { ping(2400, .018, .025, 'triangle'); navigator.vibrate?.(4) }, tock = (g = 1) => ping(210 + Math.random() * 60, .07 * g, .07)
 const clunk = (g = 1) => { const f = .96 + Math.random() * .08; for (const [a, b, c] of [[150, .16, .09], [523 * f, .035, .22], [1187 * f, .022, .3], [2130 * f, .012, .16]]) ping(a, b * g, c) }
@@ -861,7 +861,8 @@ async function start() {
   $('undo').onclick = undo; $('over').onclick = fresh; $('shut').onclick = () => Builder.close(); $('back').onclick = back
   $('feet').oninput = e => { photo.feet = +e.target.value; fitPhoto(); wake() }
   $('night').onclick = () => { nightly(!dark); wake() }
-  $('sound').onclick = () => { quiet = !quiet; $('sound').setAttribute('aria-pressed', !quiet); $('sound').title = $('sound').ariaLabel = quiet ? 'Sound is off' : 'Sound is on'; wakeSound() }
+  const hush = q => { quiet = q; $('sound').setAttribute('aria-pressed', !q); $('sound').title = $('sound').ariaLabel = q ? 'Sound is off' : 'Sound is on' }; hush(quiet); addEventListener('groma-quiet', e => hush(e.detail))
+  $('sound').onclick = () => { const q = !quiet; try { localStorage.setItem('groma-quiet', q ? '1' : '0') } catch { } dispatchEvent(new CustomEvent('groma-quiet', { detail: q })); wakeSound() }
   new ResizeObserver(size).observe(c.parentNode); addEventListener('keydown', keys)
   $('builder').addEventListener('drop', e => { e.preventDefault(); usePhoto([...e.dataTransfer.files].find(f => /^image\//.test(f.type))) }); $('builder').addEventListener('dragover', e => e.preventDefault())
 }
