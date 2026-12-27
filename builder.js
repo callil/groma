@@ -715,7 +715,7 @@ function say(n, l, book) { const c = $('cover'); c.hidden = !(book && fill?.[5])
 /* the ways to start stand in the middle for as long as nothing hangs. aside is the wall that Carry on brings back */
 let aside = null
 const filled = () => design.bays.length + design.rails.length > 0
-function ways() { const on = filled(); $('empty').hidden = on; $('again').hidden = !aside; $('over').disabled = !on && !photo }
+function ways() { const on = filled(); $('empty').hidden = on; $('again').hidden = !aside; $('over').disabled = !on && !photo; $('guide').hidden = !on }
 /* with nothing in hand: how big it is */
 function rest() {
   if (drag) return; clearTimeout(say.t); $('cover').hidden = true; const B = design.bays, n = B.length, parts = B.reduce((a, b) => a + b.parts.length, 0); ways()
@@ -754,6 +754,23 @@ function pictures(list) {
   }; go()
 }
 const shots = new Map
+/* ---------- the parts and order guide (order.js, order.json): what a design takes, and where to get it. Loads when first asked for ---------- */
+let guiding = null
+const piece = (key, w) => {
+  if (key == 'stack' || key == 'aligner') return [{ m: key == 'stack' ? 'key' : key, p: [0, 0, 0] }]; if (key == 'level') return K.level(0, 0); if (/^up\d/.test(key)) return K.upright(0, 0, 0, +key.slice(2))
+  if (key.startsWith('hook:')) { const m = key.slice(5), l = RAIL_LIGHTS.find(l => l[1] == m); return (l ? l[2].filter(b => !/hook|photo/.test(b[0])) : [[m, 0, -C, RZ]]).map(b => ({ m: b[0], p: [b[1], b[2], b[3]] })) }
+  const out = [], made = /^(drawers|crate|cab|deskends)/.test(key) || LAMPS[key]; partItems({ id: -1, kind: key, side: 0, things: [], open: [], fixed: made ? fixedFor(key, w) : [] }, w, out, { ...still, open: [] }); return out
+}
+const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:lowhook': 'Low picture hook', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${key.slice(2)} in` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
+/* on paper it is always the day's drawing, whatever the wall is drawn in */
+const plainly = (c, f, w, h, a, b) => pictures([[c, () => { const l = K.look; K.look = 'day'; queueMicrotask(() => K.look = l); return f() }, w, h, a, b]])
+async function guide() {
+  const b = $('guide'); if (b.disabled) return; b.disabled = true
+  try {
+    await (guiding ??= new Promise((ok, no) => { const s = document.createElement('script'); s.src = 'order.js'; s.onload = ok; s.onerror = () => { guiding = null; no(Error('order.js')) }; document.head.append(s) }))
+    if (!opened) return; rest(); await Order.open({ design, names: nameOfPiece, size: `${$('name').textContent}. ${$('line').textContent}.`, draw: (c, k, w, x, y) => plainly(c, () => piece(k, w), x, y), wall: (c, x, y) => plainly(c, () => pictureOf(design), x, y, .5, .3), drawn: () => !queue.length && !drawing, back: () => { wake(); b.focus({ preventScroll: true }) } })
+  } catch (e) { console.error(e); say('The guide could not load', 'Try again in a moment.') } finally { b.disabled = false }
+}
 /* a book's tile is its cover */
 function front(c, book) { const t = document.createElement('canvas'), h = 70, w = Math.min(96, h / Math.max(.7, book.shape || 1.4)), d = Math.min(3, devicePixelRatio || 1); fill[5](t, book, 150, 2); c.width = 104 * d; c.height = 76 * d; const g = c.getContext('2d'), W = w * d, H = W * t.height / t.width; g.imageSmoothingQuality = 'high'; g.drawImage(t, (c.width - W) / 2, c.height - H, W, H); g.strokeStyle = '#0003'; g.strokeRect((c.width - W) / 2, c.height - H, W, H - .5) }
 function tray(n) {
@@ -826,6 +843,7 @@ function trayPress(e) {
   addEventListener('pointermove', mv, { passive: false }); addEventListener('pointerup', up); addEventListener('pointercancel', up)
 }
 function keys(e) {
+  if (window.Order?.on) { if (e.key == 'Escape') Order.close(); return }
   if (opened) $('builder').classList.add('keys')
   if (!opened || !$('start').hidden) { if (opened && e.key == 'Escape') back(); return }
   if ((e.metaKey || e.ctrlKey) && e.key == 'z') { e.preventDefault(); return undo() }
@@ -858,7 +876,7 @@ async function start() {
   $('tiles').addEventListener('pointerdown', trayPress); $('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.skip) place(b.k) }); $('tiles').addEventListener('dragstart', e => e.preventDefault())
   $('tiles').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('tiles').scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tray(+b.dataset.n); $('tabs').children[tab].scrollIntoView({ inline: 'center', block: 'nearest' }) } }
-  $('undo').onclick = undo; $('over').onclick = fresh; $('shut').onclick = () => Builder.close(); $('back').onclick = back
+  $('undo').onclick = undo; $('over').onclick = fresh; $('shut').onclick = () => Builder.close(); $('back').onclick = back; $('guide').onclick = guide
   $('feet').oninput = e => { photo.feet = +e.target.value; fitPhoto(); wake() }
   $('night').onclick = () => { nightly(!dark); wake() }
   const hush = q => { quiet = q; $('sound').setAttribute('aria-pressed', !q); $('sound').title = $('sound').ariaLabel = q ? 'Sound is off' : 'Sound is on' }; hush(quiet); addEventListener('groma-quiet', e => hush(e.detail))
@@ -877,7 +895,7 @@ window.Builder = {
     if (!opened) return
     size(); o.layout && LAYOUTS.some(l => l[0] == o.layout) ? begin_(layoutFrom(o.layout)) : first()
   },
-  close() { if (!opened) return; opened = false; $('builder').hidden = true; document.documentElement.classList.remove('b-open'); K.look = was.look; K.hot = was.hot; was.focus?.focus?.(); onclose?.() },
+  close() { if (!opened) return; window.Order?.close(); opened = false; $('builder').hidden = true; document.documentElement.classList.remove('b-open'); K.look = was.look; K.hot = was.hot; was.focus?.focus?.(); onclose?.() },
   layouts: LAYOUTS.map(l => l[0]),
   /* for tests */
   /* real things for the tray: hero.json (or objects-fill.json), what is known of each by key, MOVES, shapes the page's shapes.json lacks, and for the Books tab books.json and cover() from books.js. All in a list, or the promise of one. Call it before the first open */

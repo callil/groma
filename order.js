@@ -1,0 +1,185 @@
+/* Parts and order guide for a wall made in Design your own. Opened by builder.js: Order.open({design, names, draw, wall, back}).
+   order.json (from order.py) says which files make each part, how many, in what steel, and what to buy with it. Nothing here names a part or a product.
+   names(kind): its name. draw(canvas, what, w, h): a small picture. wall(canvas, w, h): the whole design. back(): called on closing. */
+{
+const $ = i => document.getElementById('o-' + i), GIT = 'https://github.com/callil/groma'
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+const plural = (n, a, b = a + 's') => `${n} ${n == 1 ? a : b}`
+/* the shop behind each link, since one shop is one order */
+const SHOPS = { 'mcmaster.com': 'McMaster-Carr', 'accu-components.com': 'Accu', 'dkhardware.com': 'DK Hardware', 'ikea.com': 'IKEA', 'sugatsune.com': 'Sugatsune', 'lightingdesign.com': 'LightingDesign.com', 'colorcord.com': 'Color Cord Company', 'bulbrite.com': 'Bulbrite', 'henkel-adhesives.com': 'Loctite', 'ergodirect.com': 'ErgoDirect', 'sidiocrate.com': 'Sidio', 'lowes.com': 'Lowe’s', 'kjmagnetics.com': 'K&J Magnetics', 'flos.com': 'Flos' }
+const shopOf = n => { if (!n.link) return 'Not chosen yet'; const h = new URL(n.link).hostname, k = Object.keys(SHOPS).find(k => h == k || h.endsWith('.' + k)); return k ? SHOPS[k] : n.maker ?? h.replace(/^www\./, '') }
+const inch = v => { const n = Math.round(v * 16), w = Math.floor(n / 16); let a = n % 16, b = 16; while (a && a % 2 == 0) { a /= 2; b /= 2 } return a ? (w ? w + ' ' : '') + a + '/' + b : String(w) }
+
+/* ---------- counting: a design in, everything it takes out. O: order.json. pick: the answers {wall, screen, tv, aligner} ---------- */
+function tally(design, O, pick, names) {
+  const parts = new Map, files = new Map, buy = new Map, asks = {}
+  /* key: a kind, or 'hook:' and a mesh. w: width of the bay */
+  const add = (key, w, n = 1, lit) => {
+    const hook = key.startsWith('hook:') && O.hooks[key.slice(5)], id = hook ? hook[0] : O.kinds[key]; if (!id) return
+    const P = O.parts[id], at = key + '/' + (P.files.any ? '' : w), own = P.files[w] ?? P.files.any, e = parts.get(at)
+    if (e) e.n += n; else parts.set(at, { key, w: P.files.any ? null : w, n, name: names(key), draft: !!P.draft, files: own.filter(f => !hook?.[1] || f[0] == hook[1]).map(([f, q]) => [f, q]), bay: w })
+    make(id, w, n, hook?.[1], P.draft); needs(id, w, n, lit)
+  }
+  const make = (id, w, n, only, draft) => {
+    const P = O.parts[id]; for (const [f, q] of P.files[w] ?? P.files.any) { if (only && f != only) continue
+      const cut = f == 'desktop' && w != 32 ? w : 0, k = f + (cut ? '/' + cut : ''), e = files.get(k); if (e) e.n += n * q; else files.set(k, { f, cut, n: n * q, draft: !!draft, ...O.files[f] }) }
+    for (const other in O.with[id] ?? {}) make(other, w, n * O.with[id][other], null, O.parts[other].draft)
+  }
+  const needs = (id, w, n, lit, inside) => {
+    for (const q of O.needs[id]) {
+      if (q.either) { (asks[q.either] ??= new Set).add(q.choice); if (q.choice != pick[q.either]) continue }
+      if (inside && /slides/.test(q.what)) continue   // the pair is on the unit's own list
+      if (id == 'key-shelf' && !lit) continue
+      const v = f => q[f] && typeof q[f] == 'object' ? q[f][w] : q[f], part = v('part'), link = v('link'), k = part ?? q.what, extra = !!q.optional && !(id == 'key-shelf' && !/dimmer/.test(q.what))
+      const e = buy.get(k) ?? { what: q.what, maker: q.maker, part, link, n: 0, uses: new Set, notes: new Set, sure: true, optional: true, once: /one roll|one small bottle|^Glue/.test(q.what), half: /makes two/.test(q.note ?? '') }
+      e.n += v('qty') * n; e.uses.add(q.for.replace('those screws', 'the screws')); if (q.note) e.notes.add(q.note); e.sure &&= q.sure; e.optional &&= extra; e.half &&= /makes two/.test(q.note ?? ''); buy.set(k, e)
+    }
+    for (const other in O.with[id] ?? {}) needs(other, w, n * O.with[id][other], lit, true)
+  }
+  for (const b of design.bays) add('up' + b.h, b.w, 2)
+  /* two bays one above the other share a wall line: a joining key holds each pair of uprights end to end */
+  for (const a of design.bays) for (const b of design.bays) if (a.w == b.w && Math.abs(a.x - b.x) < 2 && Math.abs(a.z + a.h * 12.7 - (b.z - b.h * 12.7)) < 2) add('stack', a.w, 2)
+  for (const r of design.rails) add('level', null)
+  for (const b of design.bays) for (const p of b.parts) add(p.kind, b.w)
+  for (const r of design.rails) for (const h of r.hooks) { const lit = h.bits.some(q => q[0] == 'puck'); for (const q of h.bits) add('hook:' + q[0], null, 1, lit) }
+  if (pick.aligner && design.bays.length + design.rails.length) add('aligner', null)
+  for (const e of buy.values()) { if (e.once) e.n = 1; if (e.half) e.n = Math.ceil(e.n / 2) }
+  return { parts: [...parts.values()], files: [...files.values()].sort((a, b) => a.g - b.g || a.name.localeCompare(b.name, 'en', { numeric: true })), buy: [...buy.values()], asks: Object.fromEntries(Object.entries(asks).map(([k, v]) => [k, [...v]])), wide: design.bays.some(b => b.w > 24) }
+}
+
+/* ---------- a zip of zips' insides: each STEP file is copied over as it is, still packed ---------- */
+const TABLE = Uint32Array.from({ length: 256 }, (_, n) => { for (let k = 0; k < 8; k++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n }), crc = d => { let c = -1; for (const b of d) c = TABLE[(c ^ b) & 255] ^ c >>> 8; return ~c >>> 0 }
+/* one file out of a zip, by the list at its end */
+function entry(buf, name) {
+  const v = new DataView(buf), td = new TextDecoder; let e = buf.byteLength - 22; while (e >= 0 && v.getUint32(e, true) != 0x06054b50) e--
+  if (e < 0) throw Error('not a zip'); let at = v.getUint32(e + 16, true)
+  for (let n = v.getUint16(e + 10, true); n--;) {
+    const len = v.getUint16(at + 28, true), own = td.decode(new Uint8Array(buf, at + 46, len)), size = v.getUint32(at + 20, true)
+    if (own == name) { const h = v.getUint32(at + 42, true), from = h + 30 + v.getUint16(h + 26, true) + v.getUint16(h + 28, true); return { how: v.getUint16(at + 10, true), crc: v.getUint32(at + 16, true), size, full: v.getUint32(at + 24, true), data: new Uint8Array(buf, from, size) } }
+    at += 46 + len + v.getUint16(at + 30, true) + v.getUint16(at + 32, true)
+  }
+  throw Error(name + ' is not in its zip')
+}
+function pack(L) {
+  const te = new TextEncoder, body = [], end = []; let at = 0
+  const now = new Date, day = (now.getFullYear() - 1980) << 9 | now.getMonth() + 1 << 5 | now.getDate(), time = now.getHours() << 11 | now.getMinutes() << 5
+  for (const o of L) {
+    const d = o.data, name = te.encode(o.name), h = new DataView(new ArrayBuffer(26)); [[0, 20, 2], [2, 0x800, 2], [4, o.how, 2], [6, time, 2], [8, day, 2], [10, o.crc, 4], [14, d.length, 4], [18, o.full, 4], [22, name.length, 2], [24, 0, 2]].forEach(([p, x, n]) => n == 4 ? h.setUint32(p, x, true) : h.setUint16(p, x, true))
+    const c = new DataView(new ArrayBuffer(16)); c.setUint32(12, at, true); body.push(Uint8Array.of(80, 75, 3, 4), h.buffer, name, d); end.push(Uint8Array.of(80, 75, 1, 2, 20, 0), h.buffer, c.buffer.slice(2), name); at += 30 + name.length + d.length
+  }
+  const e = new DataView(new ArrayBuffer(22)), size = end.reduce((a, b) => a + b.byteLength, 0); e.setUint32(0, 0x06054b50, true); e.setUint16(8, L.length, true); e.setUint16(10, L.length, true); e.setUint32(12, size, true); e.setUint32(16, at, true)
+  return new Blob([...body, ...end, e.buffer], { type: 'application/zip' })
+}
+const plain = (name, text) => { const data = new TextEncoder().encode(text); return { name, how: 0, crc: crc(data), full: data.length, data } }
+
+/* ---------- saving: inside Claude a page may only save through this, and not for everyone ---------- */
+let saver = null, cannot = false; const asked = window.claude?.use?.('downloads').then(d => { saver = d; cannot = !d }, () => { cannot = true })
+async function save(name, blob) { await asked; if (cannot) throw Error('no saving here'); if (saver) return saver.save({ filename: name, data: blob }); const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9e3) }
+const got = new Map, zipAt = p => { if (!got.has(p)) got.set(p, fetch(p).then(r => { if (!r.ok) throw Error(p + ' ' + r.status); return r.arrayBuffer() }).catch(e => { got.delete(p); throw e })); return got.get(p) }
+const flash = (b, t) => { const was = b.dataset.t ??= b.textContent; b.textContent = t; clearTimeout(b.t); b.t = setTimeout(() => b.textContent = was, 2400) }
+const busy = async (b, f) => { if (b.busy) return; b.busy = true; b.dataset.t ??= b.textContent; clearTimeout(b.t); b.textContent = 'Preparing'; try { await f(); flash(b, 'Saved') } catch (e) { console.error(e); flash(b, e?.code == 'declined' ? 'Not saved' : 'Download failed') } b.busy = false }
+const fileName = f => `groma-${slug(f.name)}${f.draft ? '-draft' : ''}_qty-${f.n}.step`
+
+/* ---------- the page ---------- */
+const CSS = `
+#b-order{position:absolute;inset:0;z-index:4;grid-area:1/1/3/2;background:#fafafa;overflow:auto;padding:16px 20px 80px;user-select:text;-webkit-user-select:text;overscroll-behavior:contain}
+#b-order .in{max-width:1080px;margin:0 auto}#b-order :is(h2,h3,p,ul,ol,dl,table){margin:0;padding:0}
+#b-order .bar{display:flex;gap:8px;justify-content:space-between;position:sticky;top:0;z-index:1;pointer-events:none}#b-order .bar>*{pointer-events:auto}#b-order .bar div{display:flex;gap:8px}
+#b-builder #b-order .dark{background:#121212!important;color:#fafafa!important}
+#b-order .top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:24px;align-items:center;margin:20px 0 0}#b-order .top canvas,#b-order .top img{width:100%;display:block}
+#b-order h2{font-size:32px;line-height:1.1;font-weight:600;letter-spacing:-.02em;margin:0 0 12px}#b-order section{margin-top:64px}#b-order section>p,#b-order .top p{max-width:60ch;margin-bottom:8px;text-wrap:pretty}
+#b-order h3{font-size:15px;font-weight:600;margin:28px 0 0;padding-bottom:6px;border-bottom:1.5px solid #121212;display:flex;justify-content:space-between;gap:16px}#b-order h3 span{font-weight:500}
+#b-order .tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(184px,1fr));gap:28px 16px;list-style:none;margin-top:20px}#b-order .tiles :is(canvas,img){width:100%;aspect-ratio:200/150;display:block}#b-order .tiles b{font-weight:600;display:block}#b-order .tiles span{display:block}
+#b-order table{width:100%;border-collapse:collapse;font-variant-numeric:tabular-nums}#b-order :is(td,th){text-align:left;vertical-align:top;padding:9px 16px 9px 0;border-bottom:1px solid #12121226;font-weight:500}#b-order th{font-size:13px;padding:6px 16px 6px 0}#b-order :is(td,th):first-child{width:52px}#b-order :is(td,th):last-child{padding-right:0}#b-order .files :is(td,th):nth-child(2){width:36%}#b-order .files :is(td,th):nth-child(3){width:22%}#b-order .buy :is(td,th):nth-child(2){width:44%}
+#b-order small{font-size:13px;display:block;line-height:1.35}#b-order a{color:inherit;text-underline-offset:3px}#b-order .tag{font-size:13px;border:1px solid currentColor;border-radius:99px;padding:0 7px;margin-left:6px;white-space:nowrap;display:inline-block!important;font-weight:500}
+#b-order ol{padding-left:20px;max-width:64ch}#b-order li+li{margin-top:6px}#b-order .tiles li{margin:0}
+#b-order .get{text-decoration:underline!important;text-underline-offset:3px;padding:6px 0!important;color:inherit}
+#b-order .ask{display:flex;flex-wrap:wrap;gap:0 28px;align-items:center}#b-order .ask b{font-weight:600;width:60px}#b-order .ask label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#b-order .ask input{accent-color:#121212;width:18px;height:18px;margin:0}
+@media(max-width:700px){#b-order{padding:10px 14px 60px}#b-order .top{grid-template-columns:minmax(0,1fr);gap:8px}#b-order h2{font-size:28px}#b-order .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#b-order .ask b{width:100%}#b-order .ask+.ask{margin-top:8px}#b-order .files tr{display:grid;grid-template-columns:40px minmax(0,1fr);border-bottom:1px solid #12121226;padding:8px 0}#b-order .files thead{display:none}#b-order .files td{border:0;padding:0;width:auto!important}#b-order .files td:nth-child(n+3){grid-column:2}#b-order .buy :is(td,th):first-child{width:40px}#b-order .buy :is(td,th):nth-child(2){width:auto}#b-order .buy :is(td,th):nth-child(3){width:38%;overflow-wrap:anywhere}#b-order :is(td,th){padding-right:10px}}
+@media print{html.o-on,html.o-on body{overflow:visible!important;height:auto!important;background:#fff!important}html.o-on body>:not(#b-builder),html.o-on #b-builder>:not(#b-order){display:none!important}html.o-on #b-builder{position:static!important;display:block!important;background:#fff!important}#b-order{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important;font-size:12px}#b-order :is(.bar,.get,.ask input,.ask label:not(:has(:checked))){display:none!important}#b-order section{margin-top:32px}#b-order :is(tr,.tiles li,ol li){break-inside:avoid}#b-order :is(h2,h3){break-after:avoid}#b-order .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}#b-order h2{font-size:22px}#b-order small{font-size:10.5px}#b-order .top{grid-template-columns:1fr 1fr!important}}
+@page{margin:14mm}`
+let O = null, api = null, T = null; const pick = { wall: 'Wood studs', screen: 'Screen on the bar', tv: 'TV with M6 holes', aligner: true }
+const ASK = { wall: 'Wall', screen: 'Screen', tv: 'TV' }
+const tag = d => d ? '<span class="tag">Draft</span>' : ''
+const link = n => { const t = [n.maker, n.part].filter(Boolean).join(' ') || n.what; return /^https:\/\//.test(n.link ?? '') ? `<a href="${esc(n.link)}" target="_blank" rel="noopener">${esc(t)}</a>` : n.part ? esc(t) : 'Not chosen yet' }
+const label = f => f.name + (f.cut ? `, cut for a ${f.cut} in bay` : '')
+/* what the shop has to be told, or what to look for on its page */
+function todo(f) {
+  const L = []; if (f.tap) L.push(`Tap ${plural(f.tap, 'hole')} M4 x 0.7`); if (f.nut) L.push(`Press in ${plural(f.nut, 'nut')}, M4`); if (f.csk) L.push(plural(f.csk, 'countersink')); if (f.small) L.push('Comes with sharp edges. Soften them by hand')
+  if (f.draft && /^shell/.test(f.f)) L.push('Its other tapped holes and countersinks are not settled')
+  if (f.f == 'desktop') L.push(`${f.cut ? `Cut to ${inch(f.cut - 32 + f.s[0])} in long. ` : ''}Drill three holes in each end for the inserts, 6.75 mm wide and 12 mm deep. The file has none`); if (O.groups[f.g][2] == 'bar') L.push('Tap both ends M4, 14 mm deep')
+  return L
+}
+const size = f => { const s = [...f.s]; if (f.cut) s[0] += f.cut - 32; return s.map(inch).join(' x ') + ' in' }
+function fileTable(L) { return `<table class="files"><thead><tr><th>Need</th><th>Part</th><th>Size</th><th>Work on it</th></tr></thead><tbody>${L.map(f => `<tr><td>${f.n}</td><td>${esc(label(f))}${tag(f.draft)}</td><td>${size(f)}</td><td>${todo(f).map(esc).join('. ')}</td></tr>`).join('')}</tbody></table>` }
+function buyTable(L) { return `<table class="buy"><tbody>${L.map(n => `<tr><td>${n.n}</td><td>${esc(n.what)}<small>${esc([[...n.uses].join('. ') + '.', ...n.notes].join(' '))}</small></td><td>${link(n)}${n.sure || !n.part ? '' : '<small>Not confirmed</small>'}</td></tr>`).join('')}</tbody></table>` }
+/* where a page may not save, the approved files come from the public repo, as on the rest of the site */
+const away = p => p.draft ? '' : [...new Set(filesOf(p).map(f => f.at[0]))].filter(z => z.startsWith('models/')).map((z, i, L) => `<a class="get" style="display:inline-block;margin-right:12px" href="${GIT}/raw/main/downloads/${z.slice(7)}" target="_blank" rel="noopener">Download STEP${L.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')
+function fill() {
+  T = tally(api.design, O, pick, api.names); const by = i => T.files.filter(f => f.g == i), kinds = k => O.groups.map((g, i) => [g, by(i)]).filter(([g, L]) => g[2] == k && L.length)
+  const shop = kinds('shop'), wood = kinds('wood'), rest = [...kinds('bar'), ...kinds('glass')], drafts = T.parts.filter(p => p.draft).map(p => p.name), must = T.buy.filter(n => !n.optional), extra = T.buy.filter(n => n.optional)
+  const shops = L => { const M = new Map; for (const n of L) { const s = shopOf(n); M.set(s, [...M.get(s) ?? [], n]) } return [...M].sort((a, b) => (a[0] == 'Not chosen yet') - (b[0] == 'Not chosen yet') || b[1].length - a[1].length) }
+  const all = T.files.reduce((a, f) => a + f.n, 0)
+  $('sum').innerHTML = `<h2>Parts and order guide</h2><p>${esc(api.size)}</p><p>${plural(all, 'piece')} to have made, from ${plural(new Set(T.files.map(f => f.f)).size, 'file')}. ${plural(must.length, 'thing')} to buy, from ${plural(shops(must).filter(s => s[0] != 'Not chosen yet').length, 'shop')}.</p><p>None of these parts have been fabricated or load tested yet, so there is no weight rating. Make one pair of uprights and one shelf first, and try them.</p>${drafts.length ? `<p>Still drafts, not ready to order: ${esc([...new Set(drafts)].map(d => d.replace(',', ' with').replace('with sliding', 'with sliding doors').toLowerCase().replace(/\btv\b/, 'TV')).join(', '))}. Sizes may change, and the picture can differ from the files.</p>` : ''}`
+  $('parts').replaceChildren(...T.parts.map((p, i) => { const li = document.createElement('li'), c = document.createElement('canvas'), d = document.createElement('div'); c.width = 400; c.height = 300; d.innerHTML = `<b>${esc(p.name)}${p.w ? `, ${p.w} in` : ''}${tag(p.draft)}</b><span>${p.n} needed</span>${cannot ? away(p) : `<button type="button" class="get" data-p="${i}">Download STEP</button>`}`; li.append(c, d); api.draw(c, p.key, p.bay, 200, 150); return li }))
+  $('steel').innerHTML = shop.map(([g, L]) => `<h3>${esc(g[0])}<span>${esc(g[1])}</span></h3>${fileTable(L)}`).join('')
+  $('finish').textContent = `The steel arrives bare, and bare steel rusts. The look in the pictures is a light blast, then thin zinc plating from a local plating shop.${T.parts.some(p => p.key == 'stack') ? ' Keep plating off the joining keys: they fit too closely.' : ''}`
+  $('woods').hidden = !wood.length && !rest.length; $('wood').innerHTML = [...wood, ...rest].map(([g, L]) => `<h3>${esc(g[0])}<span>${esc(g[1])}</span></h3>${fileTable(L)}`).join('')
+  $('woodsay').textContent = [wood.length && 'Any woodworker or CNC shop can make the ash pieces. No shop has checked these files.', rest.some(r => r[0][2] == 'bar') && 'The bars are cut from the stock on the list below.'].filter(Boolean).join(' ')
+  $('buy').innerHTML = shops(must).map(([s, L]) => `<h3>${esc(s)}</h3>${buyTable(L)}`).join('') + (extra.length ? `<h3>Optional</h3>${buyTable(extra)}` : '')
+  const on = T.wide && pick.wall == 'Hollow wall'; $('wide').hidden = !on
+}
+function asks() {
+  $('asks').innerHTML = Object.keys(ASK).filter(k => T.asks[k]).map(k => `<div class="ask" role="radiogroup" aria-label="${ASK[k]}"><b>${ASK[k]}</b>${T.asks[k].map(c => `<label><input type="radio" name="o-${k}" value="${esc(c)}"${pick[k] == c ? ' checked' : ''}>${esc(c)}</label>`).join('')}</div>`).join('') + `<div class="ask"><b>Tool</b><label><input type="checkbox" name="o-aligner"${pick.aligner ? ' checked' : ''}>Aligner, sets the uprights level and in line</label></div>`
+}
+/* the guide as one file that opens anywhere, with its pictures inside */
+function alone() {
+  const e = $('page').cloneNode(true), from = $('page').querySelectorAll('canvas'); e.querySelectorAll('canvas').forEach((c, i) => { const m = document.createElement('img'), f = document.createElement('canvas'); f.width = from[i].width; f.height = from[i].height; const g = f.getContext('2d'); g.fillStyle = '#fafafa'; g.fillRect(0, 0, f.width, f.height); g.drawImage(from[i], 0, 0); m.src = f.toDataURL('image/jpeg', .86); m.alt = ''; c.replaceWith(m) })
+  e.querySelectorAll('button,.bar,[hidden]').forEach(b => b.remove()); e.querySelectorAll('.ask').forEach(f => { f.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'), n = $('page').querySelector(`input[name="${i.name}"]${i.type == 'radio' ? `[value="${i.value}"]` : ''}`); n.checked ? i.remove() : l.remove() }); if (!f.querySelector('label')) f.remove() })
+  return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Groma parts and order guide</title><style>body{margin:0;background:#fafafa;color:#121212;font:500 15px/1.4 Inter,Helvetica,Arial,sans-serif}*{box-sizing:border-box}${CSS}#b-order{position:static;overflow:visible}</style></head><body><div id="b-order">${e.innerHTML}</div></body></html>`
+}
+const cell = s => { s = String(s ?? ''); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s }
+function csv() { return '\ufeff' + [['Shop', 'Need', 'Item', 'Maker', 'Part number', 'Link', 'Optional', 'Notes'], ...T.buy.map(n => [shopOf(n), n.n, n.what, n.maker, n.part, n.link, n.optional ? 'yes' : '', [...n.notes].join(' ')])].map(r => r.map(cell).join(',')).join('\r\n') }
+async function bundle(L) { return Promise.all(L.map(async f => ({ ...entry(await zipAt(f.at[0]), f.at[1]), name: (f.draft ? 'drafts/' : slug(O.groups[f.g][0]) + '/') + fileName(f) }))) }
+/* two bays may want the desk top at two lengths from the same file */
+const once = L => { const M = new Map; for (const f of L) { const e = M.get(f.f); e ? e.n += f.n : M.set(f.f, { ...f }) } return [...M.values()] }
+/* the pictures are drawn a few at a time, and the guide in the zip needs them all */
+const drawn = async () => { for (let n = 0; n < 150 && !api.drawn(); n++) await new Promise(r => setTimeout(r, 100)) }
+const everything = async () => { await drawn(); return save('groma-order.zip', pack([plain('order-guide.html', alone()), plain('to-buy.csv', csv()), ...await bundle(once(T.files))])) }
+/* every file a part takes, the drawers in a drawer unit too */
+const filesOf = p => { const L = p.files.flatMap(([f, q]) => [{ f, ...O.files[f], n: q * p.n, draft: p.draft }]), extra = Object.entries(O.with[O.kinds[p.key]] ?? {}).flatMap(([id, q]) => Object.values(O.parts[id].files)[0].map(([f, m]) => ({ f, ...O.files[f], n: m * q * p.n, draft: !!O.parts[id].draft }))); return [...L, ...extra] }
+async function one(p) { const all = filesOf(p), B = await bundle(all)
+  if (all.length > 1) return save(`groma-${slug(p.name + (p.w ? ` ${p.w} in` : ''))}.zip`, pack(B.map(b => ({ ...b, name: b.name.split('/').pop() })))); const b = B[0]
+  return save(fileName(all[0]), b.how ? await new Response(new Blob([b.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([b.data])) }
+
+function build() {
+  const s = document.createElement('style'); s.textContent = CSS; document.head.append(s)
+  const e = document.createElement('div'); e.id = 'b-order'; e.hidden = true
+  e.innerHTML = `<div class="in" id="o-page">
+    <div class="bar"><button type="button" class="pill" id="o-back">Back</button><div><button type="button" class="pill" id="o-print">Print</button><button type="button" class="pill dark" id="o-all">Download everything</button></div></div>
+    <div class="top"><div id="o-sum"></div><canvas id="o-wall" width="1040" height="760" aria-hidden="true"></canvas></div>
+    <section><h2>Parts</h2><ul class="tiles" id="o-parts"></ul></section>
+    <section><h2>Before you order</h2><div id="o-asks"></div><p id="o-wide" hidden>Hollow wall fixings are only for bays 24 in wide or less. The 32 in bays need studs or a solid wall.</p></section>
+    <section><h2>Have the steel made</h2><ol>
+      <li id="o-first">Download everything. Each file name ends with how many to order.</li>
+      <li>Upload the steel files to an on-demand shop. The checker at <a href="https://www.oshcut.com" target="_blank" rel="noopener">OSH Cut</a> accepted every steel part here that isn’t marked draft, in December 2026. <a href="https://sendcutsend.com" target="_blank" rel="noopener">SendCutSend</a> doesn’t countersink steel and bends smaller parts, so it will refuse some.</li>
+      <li>Pick the material above each list, set the quantity, and ask for deburred edges.</li>
+      <li>Tapped holes and press-in nuts aren’t in the files. Set them on the shop’s page.</li>
+      <li>Countersinks are in the files. Check that the shop’s page finds the same number.</li></ol>
+      <div id="o-steel"></div><h3>Finish</h3><p id="o-finish" style="padding-top:9px"></p></section>
+    <section id="o-woods"><h2>Have the rest made</h2><p id="o-woodsay"></p><div id="o-wood"></div></section>
+    <section><h2>Buy</h2><p>Numbers are pieces, not packs. Books and objects from the drawing aren’t on the list.</p><div id="o-buy"></div></section></div>`
+  document.getElementById('b-builder').append(e)
+  $('back').onclick = close; $('print').onclick = () => drawn().then(() => print()); $('print').hidden = window.top != window; $('all').onclick = () => busy($('all'), everything)
+  $('parts').onclick = q => { const b = q.target.closest('.get'); if (b) busy(b, () => one(T.parts[b.dataset.p])) }
+  $('asks').onchange = q => { const i = q.target, k = i.name.slice(2); pick[k] = i.type == 'checkbox' ? i.checked : i.value; fill() }
+  asked?.then(() => { if (cannot) { $('all').hidden = true; $('first').textContent = 'Download the parts above. Their quantities are in the lists below.'; if (Order.on) fill() } })
+}
+const box = () => document.getElementById('b-order')
+function close() { if (!box() || box().hidden) return; box().hidden = true; document.documentElement.classList.remove('o-on'); api.back() }
+async function open(a) {
+  O ??= await fetch('order.json').then(r => { if (!r.ok) throw Error('order.json ' + r.status); return r.json() }); api = a; if (!box()) build()
+  box().hidden = false; box().scrollTop = 0; document.documentElement.classList.add('o-on'); fill(); asks(); a.wall($('wall'), 520, 380); $('back').focus({ preventScroll: true })
+}
+window.Order = { open, close, tally, get on() { return !!box() && !box().hidden }, _: { entry, pack, plain, csv, alone, everything, get T() { return T }, pick, set O(v) { O = v } } }
+}
