@@ -1,6 +1,6 @@
 # Groma parts
 
-STEP files (in millimeters) for Groma, a steel wall shelving system. Any CAD program can open them. See the parts drawn live on the [Groma site](https://claude.ai/artifact/G4gJcz6J7Hi3deVpfRXx4Q).
+STEP files (in millimeters) for Groma, a steel wall shelving system. Any CAD program can open them. See the parts drawn live on the [Groma site](https://groma.callil.com).
 
 **Nothing here has been fabricated or load tested yet.** The files are drawings. Order one piece first, and check it before you hang anything on it.
 
