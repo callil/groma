@@ -1,6 +1,6 @@
 /* Design your own: a full screen builder. Drag parts from the tray onto the uprights; they snap to the slots.
    Needs wall.js (Wall, Kit) and shapes.json. The markup and CSS are in builder.html.
-   Builder.open({layout, hour, onclose}) opens it: layout is a name from LAYOUTS, or nothing for the start page. Builder.close() closes it.
+   Builder.open({layout, hour, onclose}) opens it: layout is a name from LAYOUTS, or nothing for the empty wall with the ways to start in the middle. Builder.close() closes it.
 
    How a design is kept (mm, x along the wall, z up, 0 is 4 ft from the floor):
    design.bays   {id, x: middle, z: middle, h: 48 24 16, w: 32 24 16, parts}
@@ -214,7 +214,7 @@ const RZ = -6.15, RAIL_LIGHTS = [
 /* where the light comes from, in the shape's own frame: lines from a to b, and which way: 0 down and back to the wall, 1 up and back, 2 all round */
 const GLOW = { akari: [[[0, 0, 180], [1, 0, 180], 2]], lamp: [[[-60, 75, 170], [60, 75, 170], 0]], washbar: [[[-320, -94, -6], [320, -94, -6], 1]], washbar24: [[[-218, -94, -6], [218, -94, -6], 1]], washbar16: [[[-118, -94, -6], [118, -94, -6], 1]], picbar: [[[-222, -119, 2], [222, -119, 2], 0]], globebulb: [[[0, -94, 122], [1, -94, 122], 2]], puck: [[[-10, -51, 4], [10, -51, 4], 0]], readlens: [[[20, -266, 118], [32, -266, 118], 0]], minilamp: [[[0, 0, 45], [1, 0, 45], 2]], linecover: [[[10, -70, -105], [10, -70, 688], 2]] }
 /* the drawing styles a tap on the cup of pencils goes through, as on the site */
-const STYLES = ['outline', 'room', 'ink', 'color', 'clay'], STYLE = { outline: 'Line.', room: 'Room.', ink: 'Blue night.', color: 'Color.', clay: 'Clay.' }
+const STYLES = ['day', 'ink', 'color'], STYLE = { day: 'Blue at night, in color by day.', ink: 'Blue night.', color: 'Color.' }
 const isLight = o => o.kind == 'lightshelf' || o.kind in LAMPS || !!o.bits?.some(b => GLOW[b[0]])
 /* light an item up, or put it out */
 const shine = (i, off) => { const f = FILL[i.m]; if (f) i.col = f.col; if (GLOW[i.m]) { i.glow = off ? [] : GLOW[i.m]; i.lamp = off || i.m == 'lamp' ? 0 : 1 } else if (off) i.glow = []; return i }
@@ -416,7 +416,7 @@ function partItems(p, w, out, l) {
   const F = p.w && p.w != w ? fixedFor(p.kind, w) : p.fixed
   F.forEach(b => { const i = bit(b, b[6] ? l.open[b[6][0]] ?? 0 : 0); i.thing = /^cab(flap|glass|track)/.test(b[0]) ? 0 : 1; add(shine(i, p.off), { p, door: b[6]?.[0] }) })
   const rt = tilt ? app(tilt, MID) : MID, gt = { q: tilt, o: [at[0] + MID[0] - rt[0], at[1] + MID[1] - rt[1], at[2] + MID[2] - rt[2]] }, flat = KINDS[p.kind].flat ?? 0
-  for (const [th, x] of seat(p, w)) { const v = show(th.id, {}); if (x == null) { v.seen = 0; continue } const X = v.x ?? x; const from = out.length; for (const b of th.bits) if (!FILL[b[0]]?.only || /color|room/.test(K.look)) out.push(shine(own({ m: b[0], p: [X + b[1] + v.dx, b[2] + C + v.dy, b[3] + flat + v.dz], R: b[4], dark: b[5], thing: 1, g: gt, size: Math.min(s, v.grow) }, { p, t: th }), th.off)); if (going.has(th.id)) act(th, out.slice(from)) }
+  for (const [th, x] of seat(p, w)) { const v = show(th.id, {}); if (x == null) { v.seen = 0; continue } const X = v.x ?? x; const from = out.length; for (const b of th.bits) if (!FILL[b[0]]?.only || /color|room/.test(K.look) || K.look == 'day' && K.daylight(photo ? 11.5 : dark ? 21 : hour) > .5) out.push(shine(own({ m: b[0], p: [X + b[1] + v.dx, b[2] + C + v.dy, b[3] + flat + v.dz], R: b[4], dark: b[5], thing: 1, g: gt, size: Math.min(s, v.grow) }, { p, t: th }), th.off)); if (going.has(th.id)) act(th, out.slice(from)) }
 }
 function build() {
   items = []; owner = new Map
@@ -530,7 +530,7 @@ function landed(p) { clunk(p.kind == 'twoway' ? 1 : .8); if (calm) return; for (
 /* ---------- the drag ---------- */
 const save = () => JSON.stringify(design), HAND = 84
 const remember = s => { past.push(s); if (past.length > 80) past.shift(); $('undo').disabled = false }
-let kept = 0; const keep = () => { clearTimeout(kept); kept = setTimeout(() => { try { localStorage.setItem('groma-design', save()) } catch { } }, 400) }
+let kept = 0; const keep = () => { clearTimeout(kept); kept = setTimeout(() => { try { localStorage.setItem('groma-design', aside && !filled() ? JSON.stringify(aside.d) : save()) } catch { } }, 400) }
 const bayOf = p => design.bays.find(b => b.parts.includes(p)), take = (L, o) => { const i = L.indexOf(o); if (i >= 0) L.splice(i, 1) }
 const describe = (p, b) => { const z = (b.z + p.j * P + UP + (KINDS[p.kind].flat ?? 0) - FLOOR) / P; return `${Math.round(z)} in from the floor` }
 /* type: part, thing, bay, rail or hook. o: what is dragged. from: where it came from. grip: from the pointer to its own middle */
@@ -673,7 +673,7 @@ function place(k) {
     for (const r of design.rails) { const B = bodies(new Set([r.id])), c = cellsOf(o.bits), f = ((o.x % P) + P) % P; const free = x => !B.some(q => meet(c, r.x + x, r.z - UP, q.c, q.x, q.z)); for (const gap of [2, 0]) for (let n = -23; n < 23 && !ok; n++) { const x = n * P + f; if (!onRail(o, x) || r.z - UP + c.lo[2] < FLOOR) continue; if (free(x) && free(x - gap * P) && free(x + gap * P)) { o.x = x; r.hooks.push(o); show(o.id, { x: r.x + x, y: -260, z: r.z }).land = 1; ok = true } } if (ok) break }
     if (ok) say(o.name, ' '); else say(o.name, 'Drag it to a level rail, or onto the open wall.')
   } else { const right = Math.max(0, ...design.bays.map(b => spanOf(b)[1])), wide = type == 'rail' ? 609.6 : o.w * 12.7, at = berth(o, design.bays.length ? right + wide + (type == 'rail' ? 60 : 0) : 0, o.z); if (at) { [o.x, o.z] = at; (type == 'rail' ? design.rails : design.bays).push(o); show(o.id, { x: o.x, y: -200, z: o.z }).land = 1; ok = true; say(type == 'rail' ? 'Level rail' : `${o.w} in bay`, `${type == 'rail' ? 48 : o.h} in uprights.`.replace(/^48 in uprights\.$/, type == 'rail' ? 'For hooks.' : '48 in uprights.')) } }
-  if (ok) { $('empty').hidden = true; remember(before); keep() } wake()
+  if (ok) { ways(); remember(before); keep() } wake()
 }
 /* a tap: doors open, drawers slide, the two-way shelf turns over, the rest gives a hop */
 function tap(o) {
@@ -712,9 +712,13 @@ function set(d, fresh) {
 
 /* ---------- words ---------- */
 function say(n, l, book) { const c = $('cover'); c.hidden = !(book && fill?.[5]); if (!c.hidden) fill[5](c, book, innerWidth < 700 ? 96 : 132); $('name').textContent = n; $('line').textContent = l; clearTimeout(say.t); say.t = setTimeout(rest, 5200) }
+/* the ways to start stand in the middle for as long as nothing hangs. aside is the wall that Carry on brings back */
+let aside = null
+const filled = () => design.bays.length + design.rails.length > 0
+function ways() { const on = filled(); $('empty').hidden = on; $('again').hidden = !aside; $('over').disabled = !on && !photo }
 /* with nothing in hand: how big it is */
 function rest() {
-  if (drag) return; clearTimeout(say.t); $('cover').hidden = true; const B = design.bays, n = B.length, parts = B.reduce((a, b) => a + b.parts.length, 0); $('empty').hidden = n + design.rails.length > 0
+  if (drag) return; clearTimeout(say.t); $('cover').hidden = true; const B = design.bays, n = B.length, parts = B.reduce((a, b) => a + b.parts.length, 0); ways()
   if (!n) { $('name').textContent = design.rails.length ? 'Level rail' : ''; $('line').textContent = ''; return }
   const a = Math.min(...B.map(b => spanOf(b)[0])), b = Math.max(...B.map(b => spanOf(b)[1])), w = Math.round((b - a) / P), ft = Math.floor(w / 12), rem = w % 12
   $('name').textContent = `${ft ? ft + ' ft ' : ''}${rem || !ft ? rem + ' in ' : ''}wide`; $('line').textContent = `${n} ${n == 1 ? 'bay' : 'bays'}, ${parts} ${parts == 1 ? 'part' : 'parts'}`
@@ -756,24 +760,35 @@ function tray(n) {
   tab = n; $('tabs').innerHTML = TABS.map((t, i) => `<button type="button" role="tab" aria-selected="${i == n}" data-n="${i}">${t[0]}</button>`).join(''); const todo = []
   $('tiles').replaceChildren(...TABS[n][1].map(k => { const b = document.createElement('button'), key = JSON.stringify(k); b.type = 'button'; b.k = k; let c = shots.get(key); if (!c) { c = document.createElement('canvas'); shots.set(key, c); const t = k[0] == 'thing' && library[k[1]].book; if (t && fill[5]) front(c, t); else todo.push([c, () => itemsOf(k), 104, 76]) } const s = document.createElement('span'); s.textContent = labelOf(k); b.append(c, s); if (KINDS[k]?.d) { const e = document.createElement('small'); e.textContent = ' draft'; s.append(e) } return b })); $('tiles').scrollLeft = 0; pictures(todo)
 }
-let menuDone = 0
-function menu() {
-  $('start').hidden = false; $('builder').classList.add('choosing'); let saved = null; try { saved = JSON.parse(localStorage.getItem('groma-design')); if (saved) refit(sane(saved)) } catch { }
-  const some = design.bays.length + design.rails.length ? design : saved?.bays?.length + saved?.rails?.length ? saved : null; $('again').hidden = !some; $('again').onclick = () => { if (design != some) begin_(some); else shut() }
-  if (menuDone) return; menuDone = 1; const todo = []
-  $('layouts').replaceChildren(...LAYOUTS.map(([n]) => { const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'); b.type = 'button'; s.textContent = n; b.append(c, s); b.onclick = () => begin_(layoutFrom(n)); todo.push([c, () => pictureOf(layoutFrom(n)), 236, 176, .5, .3]); return b })); pictures(todo)
+/* an empty wall. What hung there is set aside, photo and all, until something else is chosen */
+function fresh() {
+  if (filled()) { dropAside(); aside = { d: design, photo, past, eye }; photo = null }
+  clearPhoto(); onto({ bays: [], rails: [] }, [], undefined, 0)
+}
+function resume() { const a = aside; if (!a) return; aside = null; clearPhoto(); if (a.photo) showPhoto(a.photo); onto(a.d, a.past, a.eye, tab); keep() }
+function dropAside() { if (aside?.photo) URL.revokeObjectURL(aside.photo.url); aside = null }
+function saved() { try { const d = JSON.parse(localStorage.getItem('groma-design')); return d?.bays?.length || d?.rails?.length ? d : null } catch { return null } }
+/* on opening: the wall from last time is only offered */
+function first() { if (!filled() && !aside) try { const d = saved(); if (d) { refit(sane(d)); if (d.bays.length + d.rails.length) aside = { d, photo: null, past: [] } } } catch { } fresh() }
+let layoutsDone = 0
+function layouts() {
+  $('start').hidden = false; $('builder').classList.add('choosing'); $('back').focus({ preventScroll: true })
+  if (layoutsDone) return; layoutsDone = 1; const todo = []
+  $('layouts').replaceChildren(...LAYOUTS.map(([n]) => { const b = document.createElement('button'), c = document.createElement('canvas'), s = document.createElement('span'); b.type = 'button'; s.textContent = n; b.append(c, s); b.onclick = () => { begin_(layoutFrom(n)); $('live').focus({ preventScroll: true }) }; todo.push([c, () => pictureOf(layoutFrom(n)), 236, 176, .5, .3]); return b })); pictures(todo)
 }
 function pictureOf(d) { const keepD = design, keepL = live, keepI = items, keepO = owner, keepP = photo, keepG = drag; design = d; live = new Map; drag = null; photo = 1; const f = falling; falling = []; for (const b of d.bays) { show(b.id, { x: b.x, y: 0, z: b.z }).grow = 1; for (const p of b.parts) { const v = show(p.id, placeOf(p, b)); v.grow = 1; v.open = p.open.slice(); for (const t of p.things) show(t.id, {}).grow = 1 } } for (const r of d.rails) { show(r.id, { x: r.x, y: 0, z: r.z }).grow = 1; for (const h of r.hooks) show(h.id, { x: r.x + h.x, y: 0, z: r.z }).grow = 1 } build(); const out = items; design = keepD; live = keepL; items = keepI; owner = keepO; photo = keepP; drag = keepG; falling = f; return out }
-const shut = () => { $('start').hidden = true; $('builder').classList.remove('choosing'); wake() }
-function begin_(d, isPhoto) { if (!isPhoto) clearPhoto(); past = []; $('undo').disabled = true; eye = { yaw: .5, pitch: .24, zoom: 1, px: 0, pz: 0 }; cam = null; shut(); size(); set(structuredClone(d), true); tray(design.bays.length || design.rails.length ? tab : 0); rest(); keep() }
+const shut = () => { $('start').hidden = true; $('builder').classList.remove('choosing'); wake() }, back = () => { shut(); $('pick').focus({ preventScroll: true }) }
+function begin_(d, isPhoto) { dropAside(); if (!isPhoto) clearPhoto(); onto(structuredClone(d), [], undefined, tab); keep() }
+function onto(d, steps, look = { yaw: .5, pitch: .24, zoom: 1, px: 0, pz: 0 }, n) { past = steps; $('undo').disabled = !past.length; eye = look; cam = null; shut(); size(); set(d, true); tray(n); rest() }
 
 /* ---------- a photo of your own wall ---------- */
 function clearPhoto() { if (photo?.url) URL.revokeObjectURL(photo.url); photo = null; $('photo').removeAttribute('src'); $('builder').classList.remove('has-photo') }
+function showPhoto(p) { photo = p; $('photo').src = p.url; $('builder').classList.add('has-photo') }
 function fitPhoto() { if (!photo) return; const a = photo.w / photo.h, shown = a > W / H ? H * a : W; photo.k = shown / (photo.feet * 304.8); $('feet').value = photo.feet; $('feetout').textContent = `${photo.feet} ft` }
 function usePhoto(file) {
   if (!file) return; const url = URL.createObjectURL(file), m = new Image
-  m.onload = () => { const d = design.bays.length || design.rails.length ? design : { bays: [], rails: [] }; clearPhoto(); photo = { url, w: m.naturalWidth, h: m.naturalHeight, feet: 12, x: 0, y: 0, k: .3 }; $('photo').src = url; $('builder').classList.add('has-photo'); begin_(d.bays.length || d.rails.length ? d : photoStart(), true); const s = design.bays.map(spanOf), wide = s.length ? Math.max(...s.map(q => q[1])) - Math.min(...s.map(q => q[0])) : 1300, a = photo.w / photo.h, part = Math.min(1, W / H / a); photo.feet = clamp(Math.ceil(wide / 304.8 / part / .82), 12, 30); photo.off = s.length ? (Math.max(...s.map(q => q[1])) + Math.min(...s.map(q => q[0]))) / 2 : 0; fitPhoto(); photo.x = -photo.off * photo.k; say('Your wall', 'Drag the wall to move the shelves. Your photo stays on this device.') }
-  m.onerror = () => { URL.revokeObjectURL(url); $('note').textContent = 'That photo could not be opened. Try a JPEG or PNG.' }; m.src = url
+  m.onload = () => { const d = filled() ? design : aside?.d ?? photoStart(); clearPhoto(); showPhoto({ url, w: m.naturalWidth, h: m.naturalHeight, feet: 12, x: 0, y: 0, k: .3 }); begin_(d, true); const s = design.bays.map(spanOf), wide = s.length ? Math.max(...s.map(q => q[1])) - Math.min(...s.map(q => q[0])) : 1300, a = photo.w / photo.h, part = Math.min(1, W / H / a); photo.feet = clamp(Math.ceil(wide / 304.8 / part / .82), 12, 30); photo.off = s.length ? (Math.max(...s.map(q => q[1])) + Math.min(...s.map(q => q[0]))) / 2 : 0; fitPhoto(); photo.x = -photo.off * photo.k; say('Your wall', 'Drag the wall to move the shelves. Your photo stays on this device.') }
+  m.onerror = () => { URL.revokeObjectURL(url); say('That photo could not be opened', 'Try a JPEG or PNG.') }; m.src = url
 }
 const photoStart = () => { const d = layoutFrom('Two-way shelf'); return d }
 
@@ -812,7 +827,7 @@ function trayPress(e) {
 }
 function keys(e) {
   if (opened) $('builder').classList.add('keys')
-  if (!opened || !$('start').hidden) { if (opened && e.key == 'Escape') Builder.close(); return }
+  if (!opened || !$('start').hidden) { if (opened && e.key == 'Escape') back(); return }
   if ((e.metaKey || e.ctrlKey) && e.key == 'z') { e.preventDefault(); return undo() }
   if (e.key == 'Escape') { if (drag) { const s = drag.before; drag = null; down = null; if (s) set(JSON.parse(s)); $('builder').classList.remove('holding', 'bin'); return rest() } return Builder.close() }
   if (document.activeElement != $('live')) return
@@ -834,14 +849,17 @@ function floorShape() {   // black planks, 18 in wide, laid along the wall
   return { c: .9, lo: [-12000, -8230, -18], hi: [14000, 0, 0], v: Float32Array.from(v), ix, l: '' }
 }
 async function start() {
+  /* the ways to start show before the wall has loaded, so a press waits for it */
+  const soon = f => e => ready.then(() => opened && f(e), () => { })
+  $('pick').onclick = soon(layouts); $('again').onclick = soon(resume); $('file').onchange = soon(e => { usePhoto(e.target.files[0]); e.target.value = '' })
   fill = await Promise.resolve(fill).catch(e => { console.error(e); return null }); S = await Wall($('live'), opt); D = S.D; for (const m in fill?.[3]) D.shapes[m] ??= fill[3][m]; D.shapes.b_floor ??= floorShape(); learn()
   const c = $('live'); c.addEventListener('pointerdown', press); c.addEventListener('pointermove', slide); c.addEventListener('pointerup', release); c.addEventListener('pointercancel', release); c.addEventListener('pointerleave', () => { if (!down && hover) { hover = null; wake() } })
   c.addEventListener('wheel', e => { e.preventDefault(); if (photo) { photo.feet = clamp(photo.feet * Math.exp(e.deltaY * .0008), 4, 30); photo.feet = Math.round(photo.feet * 4) / 4; fitPhoto() } else eye.zoom = clamp(eye.zoom * Math.exp(-e.deltaY * .0012), .5, 4); wake() }, { passive: false })
   $('tiles').addEventListener('pointerdown', trayPress); $('tiles').addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.skip) place(b.k) }); $('tiles').addEventListener('dragstart', e => e.preventDefault())
   $('tiles').addEventListener('wheel', e => { if (Math.abs(e.deltaY) > Math.abs(e.deltaX)) { $('tiles').scrollLeft += e.deltaY; e.preventDefault() } }, { passive: false })
   $('tabs').onclick = e => { const b = e.target.closest('button'); if (b) { tray(+b.dataset.n); $('tabs').children[tab].scrollIntoView({ inline: 'center', block: 'nearest' }) } }
-  $('undo').onclick = undo; $('over').onclick = menu; $('shut').onclick = () => Builder.close(); $('none').onclick = () => { begin_({ bays: [], rails: [] }); }
-  $('file').onchange = e => { usePhoto(e.target.files[0]); e.target.value = '' }; $('feet').oninput = e => { photo.feet = +e.target.value; fitPhoto(); wake() }
+  $('undo').onclick = undo; $('over').onclick = fresh; $('shut').onclick = () => Builder.close(); $('back').onclick = back
+  $('feet').oninput = e => { photo.feet = +e.target.value; fitPhoto(); wake() }
   $('night').onclick = () => { nightly(!dark); wake() }
   $('sound').onclick = () => { quiet = !quiet; $('sound').setAttribute('aria-pressed', !quiet); $('sound').title = $('sound').ariaLabel = quiet ? 'Sound is off' : 'Sound is on'; wakeSound() }
   new ResizeObserver(size).observe(c.parentNode); addEventListener('keydown', keys)
@@ -851,11 +869,12 @@ function nightly(on) { dark = on; $('night').setAttribute('aria-pressed', on); $
 window.Builder = {
   async open(o = {}) {
     if (opened) return; opened = true; was = { look: K.look, hot: K.hot, focus: document.activeElement }; onclose = o.onclose; hour = o.hour ?? 10.5; if (hour >= 20 || hour < 6) { hour = 10.5; nightly(true); night = 1 } else { nightly(false); night = 0 }   /* opened at night: the moon is already on, and pressing it makes it day */
-    K.look = STYLES.includes(o.look) ? o.look : 'outline'
+    K.look = STYLES.includes(o.look) ? o.look : 'day'
     $('builder').hidden = false; document.documentElement.classList.add('b-open')
-    pictures([]); if (!o.layout) { $('start').hidden = false; $('builder').classList.add('choosing') }
-    try { await (ready ??= start()) } catch (e) { console.error(e); $('note').textContent = 'The builder could not start in this browser.'; $('start').hidden = false; return }
-    size(); o.layout && LAYOUTS.some(l => l[0] == o.layout) ? begin_(layoutFrom(o.layout)) : menu()
+    pictures([]); if (!S && !o.layout) { $('empty').hidden = false; $('again').hidden = !saved() }
+    try { await (ready ??= start()) } catch (e) { console.error(e); $('ways').hidden = true; $('hint').hidden = true; $('note').textContent = 'The builder could not start in this browser.'; return }
+    if (!opened) return
+    size(); o.layout && LAYOUTS.some(l => l[0] == o.layout) ? begin_(layoutFrom(o.layout)) : first()
   },
   close() { if (!opened) return; opened = false; $('builder').hidden = true; document.documentElement.classList.remove('b-open'); K.look = was.look; K.hot = was.hot; was.focus?.focus?.(); onclose?.() },
   layouts: LAYOUTS.map(l => l[0]),
