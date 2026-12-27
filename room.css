@@ -1,0 +1,12 @@
+/* the room view: a grid of the renders. Nothing fades in; pictures open from a line */
+.room{overflow:hidden}.room[hidden]{display:none}
+.room-scroll{position:absolute;inset:0;overflow:hidden;scrollbar-width:none}.room-scroll::-webkit-scrollbar{display:none}
+.room-grid{position:relative;width:100%}
+.room .room-tile{all:unset;box-sizing:border-box;position:absolute;display:block;cursor:pointer;-webkit-tap-highlight-color:transparent;clip-path:inset(0 0 100% 0);transition:clip-path .7s cubic-bezier(.2,.7,.1,1)}
+.room .room-tile.up{clip-path:inset(0)}
+.room .room-tile:focus-visible::after{content:"";position:absolute;inset:0;border:3px solid #fff;outline:2px solid #121212;outline-offset:-5px;z-index:9}
+.room-pic{position:absolute;inset:0;overflow:hidden;isolation:isolate}
+.room-pic img{position:absolute;inset:0;width:100%;height:100%;display:block;opacity:0;user-select:none;-webkit-user-drag:none}
+.room-pic i{position:absolute;inset:0;mix-blend-mode:multiply;z-index:3}
+.room-big{position:absolute;inset:0;touch-action:pan-y;cursor:zoom-out;outline:0}.room-big[hidden]{display:none}
+.room-big>.room-pic{inset:auto;transform-origin:0 0;clip-path:inset(0)}
