@@ -101,7 +101,7 @@ let near1=0,TAKEN=new Set
 
 /* ---------- words, and the sun's place in the day ---------- */
 function marks(){for(const e of document.querySelectorAll('#points input'))e.checked=+e.value==here;[...$('tags').children].forEach((e,i)=>e.classList.toggle('on',i==hover))}
-function words(){const n=here>=0?here:hover,L=list();$('name').textContent=big&&n==null?'Open-source wall shelving.':n==null?({parts:'Parts',room:'Gallery'})[mode]:L[n][0];$('line').textContent=big&&n==null?'Download the files, change them, have them made on demand.':n==null?({parts:'None of these have been fabricated yet. Click one to see it closer.',room:'Renders, not photographs. Click one to see it closer.'})[mode]:(mode=='parts'?L[n][1]+how(n):L[n][1]);if(acts.k!=(acts.k=mode+here+'/'+bay))acts()}
+function words(){const n=here>=0?here:hover,L=list();$('name').textContent=big&&n==null?'Open-source modular shelving system.':n==null?({parts:'Parts',room:'Gallery'})[mode]:L[n][0];$('line').textContent=big&&n==null?'Download the files, change them, have them made on demand.':n==null?({parts:'None of these have been fabricated yet. Click one to see it closer.',room:'Renders, not photographs. Click one to see it closer.'})[mode]:(mode=='parts'?L[n][1]+how(n):L[n][1]);if(acts.k!=(acts.k=mode+here+'/'+bay))acts()}
 function sun(h){hour=wrap(h);const m=clock(hour);if(m!=sun.m){sun.m=m;$('time').textContent=m;$('hour').value=hour;$('hour').setAttribute('aria-valuetext',m)}room?.hour(hour);$('hh').setAttribute('transform',`rotate(${hour*30%360} 8 8)`);$('mm').setAttribute('transform',`rotate(${hour*360%360} 8 8)`)}
 /* words and buttons sit on the paper, so they turn from black to pale when the paper under them does */
 let spots=null,painted=0;const dusk=y=>lifted()?K.look!='xray'&&y>shot.foot-HL+up()+6&&y<up()-6:big&&K.look!='xray'&&intro>1&&y>(foot(ZH,0)+6)&&y<foot(ZH,-3950)-6;   // over the black floor
@@ -273,7 +273,7 @@ async function take(n,b){hold();const f=fileOf(n);try{let name,data;if(f){const 
     await asked;if(cannot)return flash(b,'Not available here');if(saver)await saver.save({filename:name,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9e3)}flash(b,'Saved')}catch(e){flash(b,e?.code=='declined'?'Not saved':'Download failed')}}
 async function copy(t,b){hold();try{await navigator.clipboard.writeText(t)}catch{const a=document.createElement('textarea');a.value=t;a.style.cssText='position:fixed;opacity:0';document.body.append(a);a.select();const ok=document.execCommand('copy');a.remove();if(!ok)return flash(b,'Copy failed')}flash(b,'Copied')}
 function prompt_(n){const[,name,line,k]=PARTS[n],f=fileOf(n),{lo,hi}=build.all.get(n),long=PARTS[n][0].some(m=>END[m]),shape=long?PARTS[n][0].map(m=>S.D.shapes[m])[0]:{lo,hi},d=[0,1,2].map(a=>shape.hi[a]-shape.lo[a]),inch=v=>(v/25.4).toFixed(2)
-  return`I'm working with a part from Groma, a steel wall shelving system. Help me change it, or design a new part that fits the same system.
+  return`I'm working with a part from Groma, an open-source modular shelving system in steel. Help me change it, or design a new part that fits the same system.
 
 Part: ${name}. ${lineOf(n)}
 ${isDraft(n)?'This part is a draft: not approved or built yet.\n':''}Overall size: ${d.map(v=>v.toFixed(1)).join(' x ')} mm (${d.map(inch).join(' x ')} in), width x depth x height.
