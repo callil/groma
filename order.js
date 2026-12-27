@@ -6,7 +6,7 @@ const $ = i => document.getElementById('o-' + i), GIT = 'https://github.com/call
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]), slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
 const plural = (n, a, b = a + 's') => `${n} ${n == 1 ? a : b}`
 /* the shop behind each link, since one shop is one order */
-const SHOPS = { 'mcmaster.com': 'McMaster-Carr', 'accu-components.com': 'Accu', 'dkhardware.com': 'DK Hardware', 'ikea.com': 'IKEA', 'sugatsune.com': 'Sugatsune', 'lightingdesign.com': 'LightingDesign.com', 'colorcord.com': 'Color Cord Company', 'bulbrite.com': 'Bulbrite', 'henkel-adhesives.com': 'Loctite', 'ergodirect.com': 'ErgoDirect', 'sidiocrate.com': 'Sidio', 'lowes.com': 'Lowe’s', 'kjmagnetics.com': 'K&J Magnetics', 'flos.com': 'Flos' }
+const SHOPS = { 'mcmaster.com': 'McMaster-Carr', 'accu-components.com': 'Accu', 'dkhardware.com': 'DK Hardware', 'ikea.com': 'IKEA', 'sugatsune.com': 'Sugatsune', 'lightingdesign.com': 'LightingDesign.com', 'colorcord.com': 'Color Cord Company', 'bulbrite.com': 'Bulbrite', 'henkel-adhesives.com': 'Loctite', 'ergodirect.com': 'ErgoDirect', 'sidiocrate.com': 'Sidio', 'lowes.com': 'Lowe’s', 'kjmagnetics.com': 'K&J Magnetics', 'flos.com': 'Flos', 'zoro.com': 'Zoro' }
 const shopOf = n => { if (!n.link) return 'Not chosen yet'; const h = new URL(n.link).hostname, k = Object.keys(SHOPS).find(k => h == k || h.endsWith('.' + k)); return k ? SHOPS[k] : n.maker ?? h.replace(/^www\./, '') }
 const inch = v => { const n = Math.round(v * 16), w = Math.floor(n / 16); let a = n % 16, b = 16; while (a && a % 2 == 0) { a /= 2; b /= 2 } return a ? (w ? w + ' ' : '') + a + '/' + b : String(w) }
 
@@ -105,13 +105,14 @@ const link = n => { const t = [n.maker, n.part].filter(Boolean).join(' ') || n.w
 const label = f => f.name + (f.cut ? `, cut for a ${f.cut} in bay` : '')
 /* what the shop has to be told, or what to look for on its page */
 function todo(f) {
-  const L = []; if (f.tap) L.push(`Tap ${plural(f.tap, 'hole')} M4 x 0.7`); if (f.nut) L.push(`Press in ${plural(f.nut, 'nut')}, M4`); if (f.csk) L.push(plural(f.csk, 'countersink')); if (f.small) L.push('Comes with sharp edges. Soften them by hand')
+  const L = []; if (f.tap) L.push(`Tap ${plural(f.tap, 'hole')} M4 x 0.7`); if (f.nut) L.push(`Press in ${plural(f.nut, 'nut')}, M4`); if (f.csk) L.push(`${plural(f.csk, 'countersink')}, ${f.cone[0]} degrees, ${f.cone[1]} mm wide`); if (f.small) L.push('Comes with sharp edges. Soften them by hand')
   if (f.draft && /^shell/.test(f.f)) L.push('Its other tapped holes and countersinks are not settled')
   if (f.f == 'desktop') L.push(`${f.cut ? `Cut to ${inch(f.cut - 32 + f.s[0])} in long. ` : ''}Drill three holes in each end for the inserts, 6.75 mm wide and 12 mm deep. The file has none`); if (O.groups[f.g][2] == 'bar') L.push('Tap both ends M4, 14 mm deep')
   return L
 }
 const size = f => { const s = [...f.s]; if (f.cut) s[0] += f.cut - 32; return s.map(inch).join(' x ') + ' in' }
 function fileTable(L) { return `<table class="files"><thead><tr><th>Need</th><th>Part</th><th>Size</th><th>Work on it</th></tr></thead><tbody>${L.map(f => `<tr><td>${f.n}</td><td>${esc(label(f))}${tag(f.draft)}</td><td>${size(f)}</td><td>${todo(f).map(esc).join('. ')}</td></tr>`).join('')}</tbody></table>` }
+const tools = bars => (O.tools ?? []).filter(t => t.when != 'bar' || bars).map(t => ({ ...t, n: 1, uses: [t.for], notes: t.note ? [t.note] : [], sure: true }))
 function buyTable(L) { return `<table class="buy"><tbody>${L.map(n => `<tr><td>${n.n}</td><td>${esc(n.what)}<small>${esc([[...n.uses].join('. ') + '.', ...n.notes].join(' '))}</small></td><td>${link(n)}${n.sure || !n.part ? '' : '<small>Not confirmed</small>'}</td></tr>`).join('')}</tbody></table>` }
 /* where a page may not save, the approved files come from the public repo, as on the rest of the site */
 const away = p => p.draft ? '' : [...new Set(filesOf(p).map(f => f.at[0]))].filter(z => z.startsWith('models/')).map((z, i, L) => `<a class="get" style="display:inline-block;margin-right:12px" href="${GIT}/raw/main/downloads/${z.slice(7)}" target="_blank" rel="noopener">Download STEP${L.length > 1 ? ' ' + (i + 1) : ''}</a>`).join('')
@@ -125,8 +126,12 @@ function fill() {
   $('steel').innerHTML = shop.map(([g, L]) => `<h3>${esc(g[0])}<span>${esc(g[1])}</span></h3>${fileTable(L)}`).join('')
   $('finish').textContent = `The steel arrives bare, and bare steel rusts. The look in the pictures is a light blast, then thin zinc plating from a local plating shop.${T.parts.some(p => p.key == 'stack') ? ' Keep plating off the joining keys: they fit too closely.' : ''}`
   $('woods').hidden = !wood.length && !rest.length; $('wood').innerHTML = [...wood, ...rest].map(([g, L]) => `<h3>${esc(g[0])}<span>${esc(g[1])}</span></h3>${fileTable(L)}`).join('')
-  $('woodsay').textContent = [wood.length && 'Any woodworker or CNC shop can make the ash pieces. No shop has checked these files.', rest.some(r => r[0][2] == 'bar') && 'The bars are cut from the stock on the list below.'].filter(Boolean).join(' ')
+  $('woodhead').textContent = !wood.length ? 'Have the rest made' : rest.length ? 'Find the wood and the rest' : 'Find the wood'
+  $('woodsay').textContent = [wood.length && 'The ash pieces aren’t something to order online yet. Buy ash from a lumber yard and cut it, or ask a woodworker or CNC shop to make them. No shop has checked these files.', rest.some(r => r[0][2] == 'bar') && 'The bars are cut from the stock on the list below.'].filter(Boolean).join(' ')
   $('buy').innerHTML = shops(must).map(([s, L]) => `<h3>${esc(s)}</h3>${buyTable(L)}`).join('') + (extra.length ? `<h3>Optional</h3>${buyTable(extra)}` : '')
+  const holes = T.files.reduce((a, f) => a + (f.tap ?? 0) * f.n, 0), sunk = T.files.reduce((a, f) => a + (f.csk ?? 0) * f.n, 0), ends = rest.filter(r => r[0][2] == 'bar').reduce((a, [, L]) => a + L.reduce((b, f) => b + 2 * f.n, 0), 0)
+  $('toolsay').textContent = [holes && `This design has ${plural(holes, 'threaded hole')} in the steel, all M4 x 0.7. OSH Cut can cut the threads. If the shop leaves the holes plain, cut them by hand.`, ends && `The ${plural(ends, 'bar end')} ${ends == 1 ? 'is' : 'are'} drilled and threaded by hand either way.`, sunk && `It also has ${plural(sunk, 'countersink')} for flat screws. OSH Cut can cut them. SendCutSend can’t in steel, so there they are cut by hand: 90 degrees for the M4 screws, 82 for the wall screws. The steel lists give the width for each part.`, 'Before plating, go over any edge that is still sharp with the deburring tool. Small parts come sharp from the shop.'].filter(Boolean).join('\n')
+  $('tools').innerHTML = `<h3>Zoro</h3>${buyTable(tools(ends))}`
   const on = T.wide && pick.wall == 'Hollow wall'; $('wide').hidden = !on
 }
 function asks() {
@@ -139,7 +144,7 @@ function alone() {
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Groma parts and order guide</title><style>body{margin:0;background:#fafafa;color:#121212;font:500 15px/1.4 Inter,Helvetica,Arial,sans-serif}*{box-sizing:border-box}${CSS}#b-order{position:static;overflow:visible}</style></head><body><div id="b-order">${e.innerHTML}</div></body></html>`
 }
 const cell = s => { s = String(s ?? ''); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s }
-function csv() { return '\ufeff' + [['Shop', 'Need', 'Item', 'Maker', 'Part number', 'Link', 'Optional', 'Notes'], ...T.buy.map(n => [shopOf(n), n.n, n.what, n.maker, n.part, n.link, n.optional ? 'yes' : '', [...n.notes].join(' ')])].map(r => r.map(cell).join(',')).join('\r\n') }
+function csv() { return '\ufeff' + [['Shop', 'Need', 'Item', 'Maker', 'Part number', 'Link', 'Optional', 'Notes'], ...[...T.buy, ...tools(T.files.some(f => O.groups[f.g][2] == 'bar'))].map(n => [shopOf(n), n.n, n.what, n.maker, n.part, n.link, n.optional ? 'yes' : '', [...n.notes].join(' ')])].map(r => r.map(cell).join(',')).join('\r\n') }
 async function bundle(L) { return Promise.all(L.map(async f => ({ ...entry(await zipAt(f.at[0]), f.at[1]), name: (f.draft ? 'drafts/' : slug(O.groups[f.g][0]) + '/') + fileName(f) }))) }
 /* two bays may want the desk top at two lengths from the same file */
 const once = L => { const M = new Map; for (const f of L) { const e = M.get(f.f); e ? e.n += f.n : M.set(f.f, { ...f }) } return [...M.values()] }
@@ -164,11 +169,12 @@ function build() {
       <li id="o-first">Download everything. Each file name ends with how many to order.</li>
       <li>Upload the steel files to an on-demand shop. The checker at <a href="https://www.oshcut.com" target="_blank" rel="noopener">OSH Cut</a> accepted every steel part here that isn’t marked draft, in December 2026. <a href="https://sendcutsend.com" target="_blank" rel="noopener">SendCutSend</a> doesn’t countersink steel and bends smaller parts, so it will refuse some.</li>
       <li>Pick the material above each list, set the quantity, and ask for deburred edges.</li>
-      <li>Tapped holes and press-in nuts aren’t in the files. Set them on the shop’s page.</li>
-      <li>Countersinks are in the files. Check that the shop’s page finds the same number.</li></ol>
+      <li>Tapped holes and press-in nuts aren’t in the files. Set them on the shop’s page, or cut the threads by hand with the tools at the end.</li>
+      <li>Countersinks are in the files. Check that the shop’s page finds the same number. If the shop doesn’t cut them, cut them by hand with the bits at the end.</li></ol>
       <div id="o-steel"></div><h3>Finish</h3><p id="o-finish" style="padding-top:9px"></p></section>
-    <section id="o-woods"><h2>Have the rest made</h2><p id="o-woodsay"></p><div id="o-wood"></div></section>
-    <section><h2>Buy</h2><p>Numbers are pieces, not packs. Books and objects from the drawing aren’t on the list.</p><div id="o-buy"></div></section></div>`
+    <section id="o-woods"><h2 id="o-woodhead"></h2><p id="o-woodsay"></p><div id="o-wood"></div></section>
+    <section><h2>Buy</h2><p>Numbers are pieces, not packs. Books and objects from the drawing aren’t on the list.</p><div id="o-buy"></div></section>
+    <section><h2>Tools to finish the steel</h2><p id="o-toolsay" style="white-space:pre-line"></p><div id="o-tools"></div></section></div>`
   document.getElementById('b-builder').append(e)
   $('back').onclick = close; $('print').onclick = () => drawn().then(() => print()); $('print').hidden = window.top != window; $('all').onclick = () => busy($('all'), everything)
   $('parts').onclick = q => { const b = q.target.closest('.get'); if (b) busy(b, () => one(T.parts[b.dataset.p])) }
