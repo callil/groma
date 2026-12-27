@@ -16,7 +16,10 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
-[CERN-OHL-S v2](LICENSE). You can make, change and sell these parts. If you pass on a changed design, or things made from it, share its files under the same license. Source: https://github.com/callil/groma
+Use it, change it, sell it. If you pass on or publish a changed version, share your changes under the same license.
+
+- **Parts:** [CERN-OHL-S v2](LICENSE). It also covers things made from a changed design. Source: https://github.com/callil/groma
+- **Website code:** [GNU AGPL v3](website/LICENSE), in [website](website).
 
 ## How it fits together
 
@@ -77,7 +80,8 @@ The picture-by-picture story of how it got here is in [iterations](iterations).
 | [Joining key](parts/joining-key) | Joins two back plates end to end. | [zip](downloads/groma-joining-key.zip) |
 | [Aligner](parts/aligner) | For installing. Sets spacing and level. | [zip](downloads/groma-aligner.zip) |
 
-Not here yet, still being drawn: ash shelf, cabinets and TV mount.
-
 The lights here are the steel parts only. Lamps, cords and LED strips are bought ready-made.
 
+## Drafts
+
+The ash shelf, six cabinets and the TV mount are still being drawn. They are together in [drafts](drafts), and their sizes may change.
