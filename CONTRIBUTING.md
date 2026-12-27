@@ -10,4 +10,4 @@ Keep the hooks, slots and screw holes exactly as they are in the files, or the p
 
 Say whether the part has been made or tested. No weight ratings without a test.
 
-By sending a change you agree to share it under the [CERN-OHL-S v2](LICENSE), the license of the rest.
+By sending a change you agree to share it under the license of the folder it goes in: [CERN-OHL-S v2](LICENSE) for parts, [GNU AGPL v3](website/LICENSE) for [website](website) code.
