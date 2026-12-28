@@ -22,7 +22,7 @@ let uid = 1; const id = () => uid++
 /* s: shape. n: name. flat: height of the surface things stand on, deep: how far out they may reach. low: stays below 4 ft. only: widths, if not all.
    min: lowest slot on a 48, 24 and 16 in upright (from chk: hooks must land on the rail, clear of its screws) */
 const KINDS = {
-  twoway: { n: 'Two-way shelf', t: 'Tap to turn it over.', flat: 29.88, deep: 212, min: [-18, -6, -2] },
+  twoway: { n: 'Two-way shelf', t: 'Tap to turn it over.', flat: 30.78, deep: 212, min: [-18, -6, -2] },
   slim: { n: 'Slim shelf', flat: 30.68, deep: 112, min: [-19, -7, -3] },
   record: { n: 'Record shelf', only: [32, 24], flat: 30.68, deep: 322, min: [-11, 1, 4] },
   lightshelf: { n: 'Lit shelf', t: 'Tap to switch it on or off.', flat: 30.68, deep: 212, min: [-19, -7, -3] },
@@ -54,9 +54,10 @@ const KINDS = {
   longarms: { n: 'Long arms', only: [32], min: [-15, -3, 1] },
   longbar: { n: 'Long bar', min: [-19, -7, -3] },
   slotbar: { n: 'Slot bar', min: [-22, -10, -6] },
+  crossrail: { n: 'Cross rail', min: [-22, -10, -6] },
   magnet: { n: 'Magnet board', min: [-15, -3, 1] },
   wash: { n: 'Wall washer', t: 'Tap to switch it on or off.', ok: (h, j) => TURNED[h](j) },
-  lampshelf: { n: 'Lamp shelf', t: 'Tap to switch it on or off.', only: [24, 16], flat: 29.88, deep: 212, min: [-18, -6, -2] },
+  lampshelf: { n: 'Lamp shelf', t: 'Tap to switch it on or off.', only: [24, 16], flat: 30.78, deep: 212, min: [-18, -6, -2] },
   reading: { n: 'Reading light', t: 'Tap to switch it on or off.', side: 1, min: [-20, -8, -4] },
   linelight: { n: 'Line light', t: 'Tap to switch it on or off.', side: 1, s: 'linearm', ok: (h, j) => h == 48 && j >= -22 && j <= -3 && !SCREWS[48].includes(j) && !SCREWS[48].includes(j + 25) },
 }
@@ -72,7 +73,7 @@ const TABS = [
   ['Shelves', ['twoway', 'slim', 'record', 'ash', 'hookshelf', 'tilted', 'display', 'ridge', 'across', 'stem', 'step', 'pots', 'tongues', 'deck']],
   ['Storage', ['drawers1', 'drawers2', 'drawers3', 'crate', 'cabdoors', 'cabslide', 'cabdrop', 'cabflap', 'cabbins']],
   ['Lights', ['lightshelf', 'wash', 'lampshelf', 'reading', 'linelight']],
-  ['Desk and screens', ['deskends', 'monplate', 'tvplate', 'lamparm', 'longarms', 'longbar', 'slotbar', 'magnet']],
+  ['Desk and screens', ['deskends', 'monplate', 'tvplate', 'lamparm', 'longarms', 'longbar', 'slotbar', 'crossrail', 'magnet']],
   ['Things', []], ['Books', []], ['Records', []], ['Hooks', []],
   ['Uprights', [['bay', 32, 48], ['bay', 24, 48], ['bay', 16, 48], ['bay', 32, 24], ['bay', 24, 24], ['bay', 24, 16], ['rail']]],
 ]
@@ -83,7 +84,7 @@ const LAYOUTS = [['Desk', 'Desk', -304.8], ['Two-way shelf', 0], ['Kitchen', 'Ki
 let S, D, opt = { cap: 2.5 }, design = { bays: [], rails: [] }, past = [], live = new Map, falling = [], drag = null, hover = null, picked = null
 let W = 0, H = 0, tab = 0, hour = 10.5, photo = null, dark = false, night = 0, running = false, last = 0, dirty = true, opened = false, onclose = null
 /* drawn again for version 1.1 but not released yet */
-for (const k of 'ash cabdoors cabslide cabdrop cabbins cabflap cabglass tvplate'.split(' ')) if (KINDS[k]) KINDS[k].d = 1
+for (const k of 'ash cabdoors cabslide cabdrop cabbins cabflap cabglass'.split(' ')) if (KINDS[k]) KINDS[k].d = 1
 const size3 = w => w == 32 ? '' : String(w), has = m => !!D.shapes[m]
 const widths = kind => KINDS[kind].only ?? [32, 24, 16]
 const spanOf = bay => [bay.x - bay.w * 12.7, bay.x + bay.w * 12.7]
@@ -209,6 +210,8 @@ const sane = d => { const ok = o => o.bits.every(b => has(b[0])), now = o => { c
 /* what sits on a light's steel: the lamp. In the steel's own frame, so y is -C */
 const LAMPS = { wash: [['washbar', 0]], reading: [['readbody', 0], ['readlens', 0]], linelight: [['linearm', 25 * P], ['linebody', 0], ['linecover', 0]] }
 /* name, what leads, and the bits of a light that hangs on the level rail */
+/* two ledges carry a frame between them */
+const LEDGES = [['ledge', -101.6, -C, -6.15], ['ledge', 101.6, -C, -6.15]]
 const RZ = -6.15, RAIL_LIGHTS = [
   ['Picture light', 'piclight', [['piclight', 0, -C, RZ], ['picbar', 0, -C, RZ], ['pichook', -4 * P, -C, RZ], ['pichook', 4 * P, -C, RZ], ['photo', 0, -9.25, -7.95], ['photosea', 0, -9.25, -7.95, 1]]],
   ['Globe', 'globeshelf', [['globeshelf', 0, -C, RZ], ['globesocket', 0, -C, RZ], ['globebulb', 0, -C, RZ]]],
@@ -255,7 +258,7 @@ const inner = w => w * 12.7 - 22
 
 /* things: bits that stand together, so books in a row move as one */
 /* the level rail's pieces with nothing on them, whether or not a layout uses them */
-const LONE = ['coathook', 'longhook', 'smallhook', 'pichook', 'keyshelf', 'fork', 'shortbar']
+const LONE = ['coathook', 'longhook', 'smallhook', 'pichook', 'keyshelf', 'fork', 'shortbar', 'bighook', 'cordcleat', 'cupring']
 let fill = null, library = [], hookLibrary = []
 const boxOf = bits => { const lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9]; for (const [m, x, y, z, R] of bits) { const s = solid(m); for (let q = 0; q < 8; q++) { const c = [0, 1, 2].map(a => (q >> a & 1 ? s.hi : s.lo)[a]), r = R ? app(R, c) : c; [x, y, z].forEach((o, a) => { lo[a] = Math.min(lo[a], r[a] + o); hi[a] = Math.max(hi[a], r[a] + o) }) } } return { lo, hi } }
 const NAMES = { bk: 'Books', superlocal: 'Tape dispenser', machlett: 'Glass tube', klt: 'Bin', launch: 'Little car', kettle: 'Kettle', bowls: 'Bowls', bowl: 'Bowl', catlamp: 'Cat lamp', ficord: 'Tape recorder', people: 'Bottle', globe: 'Globe', putrella: 'Tray', bell: 'Bell', plant: 'Plant', plant2: 'Tall plant', stabile: 'Mobile', camera: 'Camera', bicho: 'Folded sculpture', akari: 'Paper lamp', clock: 'Clock', box: 'Box', box2: 'Small box', vase: 'Vase', suitcase: 'Suitcase', speaker: 'Speaker', sleevesa: 'Records', sleevesb: 'Records', sleevesc: 'Records', sleevesd: 'Records', sleevese: 'Records', turntable: 'Turntable', plant2_: 'Plant', jug: 'Jug', jar: 'Jar', teapot: 'Teapot', mug: 'Mug', basket: 'Basket', paintcan: 'Paint can', receiver: 'Receiver', lamp: 'Lamp', delos: 'Dish', laptop: 'Laptop', flat0: 'Big books', flat2: 'Big book', radio: 'Radio' }
@@ -281,12 +284,12 @@ function kindOf(g) { if (g.s == 'cratearms') return 'crate'; if (g.s != 'shell')
 function hooksFrom(list, x, z) {
   const H = []
   for (const t of list) {
-    const lead = /hook|^pegkey|^keyshelf|^fork|^(short)?bar/.test(t[0]), g = H.at(-1)
+    const lead = /hook|^pegkey|^keyshelf|^fork|^cordcleat|^cupring|^(short)?bar/.test(t[0]), g = H.at(-1)
     if (lead && !(t[0] == 'pichook' && g?.lead == 'pichook' && g.t.length == 1)) H.push({ lead: t[0], t: [t] }); else g?.t.push(t)
   }
   return H.map(({ lead, t }) => {
     const x0 = t[0][1], bits = t.map(q => [q[0], q[1] - x0, q[2], q[3] - z, q[4] ?? null, q[5] ? 1 : 0]), b = boxOf(bits), all = t.map(q => q[0]).join()
-    return { id: id(), x: x0 - x, bits, lo: b.lo[0], hi: b.hi[0], name: /tote/.test(all) ? 'Hook with a tote' : /umbrella/.test(all) ? 'Hook with an umbrella' : /bag/.test(all) ? 'Hook with a bag' : /phones/.test(all) ? 'Headphones' : /dish/.test(all) ? 'Key shelf with a dish' : lead == 'pichook' && !/photo/.test(all) ? 'Picture hook' : { coathook: 'Coat hook', longhook: 'Long hook', smallhook: 'Small hook', pegkey: 'Peg', pichook: 'Picture', keyshelf: 'Key shelf', fork: 'Fork', shortbar: 'Short bar' }[lead] ?? 'Hook', kind: /photo/.test(all) ? 'picture' : lead }
+    return { id: id(), x: x0 - x, bits, lo: b.lo[0], hi: b.hi[0], name: /tote/.test(all) ? 'Hook with a tote' : /umbrella/.test(all) ? 'Hook with an umbrella' : /bag/.test(all) ? 'Hook with a bag' : /phones/.test(all) ? 'Headphones' : /dish/.test(all) ? 'Key shelf with a dish' : lead == 'pichook' && !/photo/.test(all) ? 'Picture hook' : { coathook: 'Coat hook', longhook: 'Long hook', smallhook: 'Small hook', pegkey: 'Peg', pichook: 'Picture', keyshelf: 'Key shelf', fork: 'Fork', shortbar: 'Short bar', bighook: 'Big hook', cordcleat: 'Cord cleat', cupring: 'Cup ring' }[lead] ?? 'Hook', kind: /photo/.test(all) ? 'picture' : lead }
   })
 }
 function layoutFrom(name) {
@@ -317,6 +320,7 @@ function learn() {
   const hs = [...hooksFrom(D.hung, 0, 0), ...D.more.filter(m => m.r).flatMap(m => hooksFrom(m.h, m.r[0], m.r[1]))], had = new Set
   for (const m of LONE) if (has(m)) hs.push(...hooksFrom([[m, P / 2, -C, -6.15]], 0, 0))
   for (const h of hs) { const key = h.bits.map(b => b[0]).join(); if (!had.has(key)) { had.add(key); hookLibrary.push(h) } }
+  if (has('ledge')) { const bits = LEDGES.map(b => [...b, null, 0]), b = boxOf(bits); hookLibrary.push({ id: id(), x: P / 2, bits, lo: b.lo[0], hi: b.hi[0], name: 'Ledges, a pair', kind: 'ledge' }) }
   for (const [n, k, bits] of RAIL_LIGHTS) if (bits.every(b => has(b[0]))) { const b = boxOf(bits); hookLibrary.push({ id: id(), x: P / 2, bits: bits.map(b => [b[0], b[1], b[2], b[3], null, b[4] ?? 0]), lo: b.lo[0], hi: b.hi[0], name: n, kind: k, light: 1 }) }
   if (has('minilamp')) { const bits = [['minilamp', 0, -120.85, .4, null, 0]], b = boxOf(bits); library.push({ id: id(), x: 0, name: 'Table lamp', bits, lo: b.lo[0], hi: b.hi[0], front: -b.lo[1], tall: b.hi[2] }) }
   if (has('pencils')) { const bits = [['pencils', 0, -120, .4, null, 0]], b = boxOf(bits); library.splice(1, 0, { id: id(), x: 0, name: 'Cup of pencils', bits, lo: b.lo[0], hi: b.hi[0], front: -b.lo[1], tall: b.hi[2] }) }
@@ -338,7 +342,7 @@ function seat(p, w) {
 }
 /* how far the steel of a hook that goes into the rail reaches: all of it has to land on slots, and the rail has none near its ends */
 function teeth(h) { let a = 1e9, b = -1e9; for (const [m, x, y, z, R] of h.bits) if (HOOKY.test(m)) { const s = skin(m, R); for (let i = 0; i < s.length; i += 3) if (s[i + 1] + y > -C - 1) { a = Math.min(a, s[i] + x); b = Math.max(b, s[i] + x) } } return a > b ? [0, 0] : [a, b] }
-const HOOKY = /hook|^pegkey|^key(shelf|light)|^fork|bar|^piclight|^globeshelf/, onRail = (h, x) => { const [a, b] = h.teeth ??= teeth(h); return x + a > -23 * P && x + b < 23 * P }
+const HOOKY = /hook|^pegkey|^key(shelf|light)|^fork|bar|^ledge|^cordcleat|^cupring|^piclight|^globeshelf/, onRail = (h, x) => { const [a, b] = h.teeth ??= teeth(h); return x + a > -23 * P && x + b < 23 * P }
 /* the nearest free place along a shelf for a thing wanted at x */
 function room(taken, t, x, h) {
   const lo = -h - t.lo, hi = h - t.hi; if (lo > hi) return null
