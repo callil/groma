@@ -1,6 +1,10 @@
 # Changelog
 
-The first number goes up when new parts no longer fit the old uprights. The second goes up for new parts and fixes that still fit. Use parts from one main version together.
+How the numbers work:
+
+- **The second number** goes up with each release: new parts, new sizes and fixes.
+- **The first number** goes up only when Groma becomes a different system.
+- Each version says below what changed, and which older parts still fit. Check that before mixing parts from two versions.
 
 Every version stays available on the [releases page](https://github.com/callil/groma/releases).
 
