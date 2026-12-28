@@ -12,7 +12,7 @@ The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](ht
 
 Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-These files are version 1.1. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
+These files are version 1.2. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
@@ -58,6 +58,7 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Screen bar](parts/screen-bar) | Across a 32 in bay. Takes a screen or an arm. | [zip](downloads/groma-screen-bar.zip) |
 | [Thin screen bar](parts/thin-screen-bar) | Across a 32 in bay. Takes a screen, not an arm. | [zip](downloads/groma-thin-screen-bar.zip) |
 | [Wire clip](parts/wire-clip) | Hooks on the rail and holds a cord. Right and left. | [zip](downloads/groma-wire-clip.zip) |
+| [TV mount](parts/tv-mount) | Across a 32 in bay. | [zip](downloads/groma-tv-mount.zip) |
 | [Lamp arm](parts/lamp-arm) | Holds a pendant by its cord. | [zip](downloads/groma-lamp-arm.zip) |
 | [Wall washer](parts/wall-washer) | Lights the wall above it. | [32 in](downloads/groma-wall-washer-32-in.zip), [24 in](downloads/groma-wall-washer-24-in.zip), [16 in](downloads/groma-wall-washer-16-in.zip) |
 | [Lamp shelf](parts/lamp-shelf) | A slot at the back for the cord. | [24 in](downloads/groma-lamp-shelf-24-in.zip), [16 in](downloads/groma-lamp-shelf-16-in.zip) |
@@ -72,9 +73,14 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Picture hook](parts/picture-hook) | For framed pictures. | [zip](downloads/groma-picture-hook.zip) |
 | [Key shelf](parts/key-shelf) | For the level rail. | [zip](downloads/groma-key-shelf.zip) |
 | [Fork](parts/fork) | For a guitar or a broom. | [zip](downloads/groma-fork.zip) |
+| [Big hook](parts/big-hook) | A 3 in half circle, for a coil of cord or a big bag. | [zip](downloads/groma-big-hook.zip) |
+| [Ledge](parts/ledge) | Used in pairs. Holds a frame, a record or a book standing up. | [zip](downloads/groma-ledge.zip) |
+| [Cord cleat](parts/cord-cleat) | Winds up a cord. | [zip](downloads/groma-cord-cleat.zip) |
+| [Cup ring](parts/cup-ring) | Holds a tumbler or a cup of pencils. | [zip](downloads/groma-cup-ring.zip) |
 | [Short bar](parts/short-bar) | A 5/8 in bar between two plates. | [zip](downloads/groma-short-bar.zip) |
 | [Long bar](parts/long-bar) | For towels. | [32 in](downloads/groma-long-bar-32-in.zip), [24 in](downloads/groma-long-bar-24-in.zip), [16 in](downloads/groma-long-bar-16-in.zip) |
 | [Slot bar](parts/slot-bar) | Takes hooks. No wall screws. | [32 in](downloads/groma-slot-bar-32-in.zip), [24 in](downloads/groma-slot-bar-24-in.zip), [16 in](downloads/groma-slot-bar-16-in.zip) |
+| [Cross rail](parts/cross-rail) | Hangs between two uprights. Takes everything the level rail takes, with no wall screws. | [32 in](downloads/groma-cross-rail-32-in.zip), [24 in](downloads/groma-cross-rail-24-in.zip), [16 in](downloads/groma-cross-rail-16-in.zip) |
 | [Magnet board](parts/magnet-board) | Slots along the foot. | [32 in](downloads/groma-magnet-board-32-in.zip), [24 in](downloads/groma-magnet-board-24-in.zip), [16 in](downloads/groma-magnet-board-16-in.zip) |
 | [Upright, 48 in](parts/upright-48-in) | A slot every inch. | [zip](downloads/groma-upright-48-in.zip) |
 | [Upright, 24 in](parts/upright-24-in) | For low runs. | [zip](downloads/groma-upright-24-in.zip) |
@@ -91,4 +97,4 @@ The lights here are the steel parts only. Lamps, cords and LED strips are bought
 
 ## Drafts
 
-The ash shelf, six cabinets and the TV mount are still being drawn. They are together in [drafts](drafts), and their sizes may change.
+The ash shelf and six cabinets are still being drawn. They are together in [drafts](drafts), and their sizes may change.

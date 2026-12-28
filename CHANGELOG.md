@@ -9,6 +9,25 @@ How the numbers work:
 
 Every version stays available on the [releases page](https://github.com/callil/groma/releases).
 
+## 1.2 (December 28, 2026)
+
+Stronger hooks, a cross rail, and four small parts that clip on it.
+
+- **Hooks:** the neck, the part that goes through the slot, is now 5.6 mm tall on every part that hangs on the uprights. It was 3.8 mm on the two-way shelf, the lamp shelf and the wall washer, and 5.5 mm on the rest, and it has a small half-round notch above and below. The wire clip, which only holds cords, is as before.
+- **Cross rail:** new, for 32, 24 and 16 in bays. It hangs between two uprights without wall screws and takes the same hooks as the level rail.
+- **For both rails:** a big hook, a ledge (used in pairs), a cord cleat and a cup ring.
+- **Desk:** the tab at each end is wider.
+- **TV mount:** no longer a draft.
+- **Drafts:** the ash shelf and the cabinets are redrawn for the upright that came with 1.1. The files in 1.1 fit 1.0 only.
+- **Order guide:** press-in nuts are off the shopping list when the steel shop supplies them. In 1.1 many shelves were listed 11/32 in wider than their files.
+- **Install guide:** redrawn for the new hooks.
+
+**Mixing with 1.1:** everything fits. Uprights, level rail, aligner and slots have not changed. The two-way shelf, the lamp shelf and the wall washer now sit 0.9 mm (1/32 in) higher in the same slot.
+
+**Mixing with 1.0:** use parts from one version only, as in 1.1.
+
+The hooks have been simulated on a computer. Nothing in this version has been fabricated or load tested.
+
 ## 1.1 (December 28, 2026)
 
 A new upright, and every other part redrawn to fit it.
