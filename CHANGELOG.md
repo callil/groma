@@ -9,6 +9,21 @@ How the numbers work:
 
 Every version stays available on the [releases page](https://github.com/callil/groma/releases).
 
+## 1.3 (December 28, 2026)
+
+Deeper hooks, three corner shelves, a cable cover and a bin strip.
+
+- **Hooks:** on every part that hangs one way up, the lip behind the slot is now 6.5 mm deep, before 5.9 mm, and the neck is 5 mm, before 5.6 mm. Lift those parts a little over 1/4 in to take them off. The two-way shelf, the lamp shelf, the wall washer and everything that clips on the level rail have not changed.
+- **Corner shelves:** two for an inside corner, L-shaped and deep, and one for an outside corner. Each goes 24 in both ways.
+- **Cable cover:** hides the cords between a screen and the desk. It fits the two new screen bars with a split foot, not the older ones.
+- **Bin strip:** for the level rail, holds four plastic bins 4 in wide.
+
+**Mixing with 1.1 and 1.2:** everything fits, in the same slots. Two-way shelves, lamp shelves and wall washers from 1.1 sit 0.9 mm lower.
+
+**Mixing with 1.0:** use parts from one version only.
+
+The hooks have been simulated on a computer. Nothing in this version has been fabricated or load tested.
+
 ## 1.2 (December 28, 2026)
 
 Stronger hooks, a cross rail, and four small parts that clip on it.

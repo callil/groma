@@ -12,7 +12,7 @@ The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](ht
 
 Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-These files are version 1.2. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
+These files are version 1.3. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
@@ -77,6 +77,13 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Ledge](parts/ledge) | Used in pairs. Holds a frame, a record or a book standing up. | [zip](downloads/groma-ledge.zip) |
 | [Cord cleat](parts/cord-cleat) | Winds up a cord. | [zip](downloads/groma-cord-cleat.zip) |
 | [Cup ring](parts/cup-ring) | Holds a tumbler or a cup of pencils. | [zip](downloads/groma-cup-ring.zip) |
+| [Bin strip](parts/bin-strip) | Holds four plastic bins, 4 in wide. For the level rail. | [zip](downloads/groma-bin-strip.zip) |
+| [Cable cover](parts/cable-cover) | Hides the cords from the screen down to the desk. For the two bars with a split foot. | [zip](downloads/groma-cable-cover.zip) |
+| [Corner shelf, L](parts/corner-shelf-l) | For an inside corner, 24 in each way. Hooks on one wall and rests on an arm on the other. | [zip](downloads/groma-corner-shelf-l.zip) |
+| [Corner shelf, deep](parts/corner-shelf-deep) | For an inside corner, 24 in each way. Straight across the front. | [zip](downloads/groma-corner-shelf-deep.zip) |
+| [Corner shelf, outside](parts/corner-shelf-outside) | Goes round an outside corner, 24 in each way, on four arms. Make two of each arm file. | [zip](downloads/groma-corner-shelf-outside.zip) |
+| [Screen bar for a cable cover](parts/screen-bar-for-a-cable-cover) | The screen bar with a split foot, so a cable cover fits under it. | [zip](downloads/groma-screen-bar-for-a-cable-cover.zip) |
+| [Thin screen bar for a cable cover](parts/thin-screen-bar-for-a-cable-cover) | The thin screen bar with a split foot. | [zip](downloads/groma-thin-screen-bar-for-a-cable-cover.zip) |
 | [Short bar](parts/short-bar) | A 5/8 in bar between two plates. | [zip](downloads/groma-short-bar.zip) |
 | [Long bar](parts/long-bar) | For towels. | [32 in](downloads/groma-long-bar-32-in.zip), [24 in](downloads/groma-long-bar-24-in.zip), [16 in](downloads/groma-long-bar-16-in.zip) |
 | [Slot bar](parts/slot-bar) | Takes hooks. No wall screws. | [32 in](downloads/groma-slot-bar-32-in.zip), [24 in](downloads/groma-slot-bar-24-in.zip), [16 in](downloads/groma-slot-bar-16-in.zip) |
