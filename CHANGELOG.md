@@ -2,8 +2,9 @@
 
 How the numbers work:
 
-- **The second number** goes up with each release: new parts, new sizes and fixes.
-- **The first number** goes up only when Groma becomes a different system.
+- **The first number** changes only for a big step.
+- **The second number** goes up when parts change or new ones are added.
+- **A third number**, as in 1.1.1, is for small fixes.
 - Each version says below what changed, and which older parts still fit. Check that before mixing parts from two versions.
 
 Every version stays available on the [releases page](https://github.com/callil/groma/releases).
