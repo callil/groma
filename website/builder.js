@@ -24,7 +24,7 @@ let uid = 1; const id = () => uid++
 const KINDS = {
   twoway: { n: 'Two-way shelf', t: 'Tap to turn it over.', flat: 29.88, deep: 212, min: [-18, -6, -2] },
   slim: { n: 'Slim shelf', flat: 30.68, deep: 112, min: [-19, -7, -3] },
-  record: { n: 'Record shelf', only: [32, 24], flat: 30.68, deep: 322, min: [-12, 1, 4] },
+  record: { n: 'Record shelf', only: [32, 24], flat: 30.68, deep: 322, min: [-11, 1, 4] },
   lightshelf: { n: 'Lit shelf', t: 'Tap to switch it on or off.', flat: 30.68, deep: 212, min: [-19, -7, -3] },
   hookshelf: { n: 'Shelf with a rail', flat: 30.68, deep: 212, min: [-19, -7, -3] },
   ash: { n: 'Ash shelf', d: 1, flat: -104.8, deep: 210, min: [-19, -7, -3] },
@@ -37,16 +37,16 @@ const KINDS = {
   pots: { n: 'Pot shelf', min: [-19, -7, -3] },
   tongues: { n: 'Bookend shelf', only: [32, 24], min: [-19, -7, -3] },
   deck: { n: 'Turntable shelf', only: [24], flat: 30.68, deep: 388, min: [-11, 1, 99] },
-  drawers1: { n: 'One drawer', t: 'Tap to slide it.', only: [24], low: 1, flat: 30.68, deep: 212, min: [-18, -6, -2] },
-  drawers2: { n: 'Two drawers', t: 'Tap one to slide it.', only: [24], low: 1, flat: 30.68, deep: 212, min: [-12, 1, 4] },
+  drawers1: { n: 'One drawer', t: 'Tap to slide it.', only: [32, 24], low: 1, flat: 30.68, deep: 212, min: [-18, -6, -2] },
+  drawers2: { n: 'Two drawers', t: 'Tap one to slide it.', only: [24], low: 1, flat: 30.68, deep: 212, min: [-11, 1, 4] },
   drawers3: { n: 'Three drawers', t: 'Tap one to slide it.', only: [24], low: 1, flat: 30.68, deep: 212, min: [-6, 6, 99] },
   crate: { n: 'Crate on slides', s: 'cratearms', t: 'Tap to slide it.', only: [16], low: 1, min: [-15, -3, 1] },
-  cabdoors: { n: 'Cabinet, two doors', s: 'shell', t: 'Tap a door.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-12, 1, 4] },
-  cabslide: { n: 'Cabinet, sliding', s: 'shell', t: 'Tap a door.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-12, 1, 4] },
-  cabdrop: { n: 'Cabinet, drop front', s: 'shell', t: 'Tap the front.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-12, 1, 4] },
-  cabbins: { n: 'Cabinet, tip-out bins', s: 'shell', t: 'Tap a bin.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-12, 1, 4] },
-  cabflap: { n: 'Cabinet, lift-up flap', s: 'shell', t: 'Tap the flap.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-12, 1, 4] },
-  cabglass: { n: 'Cabinet, reeded glass', s: 'shell', t: 'Tap a pane.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-12, 1, 4] },
+  cabdoors: { n: 'Cabinet, two doors', s: 'shell', t: 'Tap a door.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-11, 1, 4] },
+  cabslide: { n: 'Cabinet, sliding', s: 'shell', t: 'Tap a door.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-11, 1, 4] },
+  cabdrop: { n: 'Cabinet, drop front', s: 'shell', t: 'Tap the front.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-11, 1, 4] },
+  cabbins: { n: 'Cabinet, tip-out bins', s: 'shell', t: 'Tap a bin.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-11, 1, 4] },
+  cabflap: { n: 'Cabinet, lift-up flap', s: 'shell', t: 'Tap the flap.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-11, 1, 4] },
+  cabglass: { n: 'Cabinet, reeded glass', s: 'shell', t: 'Tap a pane.', d: 1, only: [24], flat: 30.68, deep: 212, min: [-11, 1, 4] },
   deskends: { n: 'Desk', only: [32, 24], flat: 30.68, deep: 412, min: [-10, 2, 99] },
   monplate: { n: 'Screen bar', only: [32], min: [-18, -6, -2] },
   tvplate: { n: 'TV mount', d: 1, only: [32], min: [-11, 1, 99] },
@@ -58,11 +58,11 @@ const KINDS = {
   wash: { n: 'Wall washer', t: 'Tap to switch it on or off.', ok: (h, j) => TURNED[h](j) },
   lampshelf: { n: 'Lamp shelf', t: 'Tap to switch it on or off.', only: [24, 16], flat: 29.88, deep: 212, min: [-18, -6, -2] },
   reading: { n: 'Reading light', t: 'Tap to switch it on or off.', side: 1, min: [-20, -8, -4] },
-  linelight: { n: 'Line light', t: 'Tap to switch it on or off.', side: 1, s: 'linearm', ok: (h, j) => h == 48 && j >= -22 && j <= -3 && ![-17, -16, -9, -8].includes(j) },
+  linelight: { n: 'Line light', t: 'Tap to switch it on or off.', side: 1, s: 'linearm', ok: (h, j) => h == 48 && j >= -22 && j <= -3 && !SCREWS[48].includes(j) && !SCREWS[48].includes(j + 25) },
 }
-const TOPJ = { 48: 22, 24: 10, 16: 6 }, SCREWS = { 48: [-16, -8, 0, 1, 8, 16], 24: [-4, 0, 4], 16: [0] }
+const TOPJ = { 48: 22, 24: 10, 16: 6 }, SCREWS = { 48: [-16, -12, -8, -4, 0, 4, 8, 12, 16], 24: [-4, 0, 4], 16: [0] }
 /* the two-way shelf turned over hangs by its other hooks, two slots up */
-const TURNED = { 48: j => j >= -23 && j <= 17 && ![-21, -13, -5, -4, 3, 11].includes(j), 24: j => j >= -11 && j <= 5 && ![-9, -5, -1].includes(j), 16: j => j >= -7 && j <= 1 && j != -5 }
+const TURNED = { 48: j => j >= -23 && j <= 17 && ![-21, -17, -13, -9, -5, -1, 3, 7, 11].includes(j), 24: j => j >= -11 && j <= 5 && ![-9, -5, -1].includes(j), 16: j => j >= -7 && j <= 1 && j != -5 }
 const usable = (kind, h, j, turned) => {
   if (turned) return TURNED[h](j + 2)
   if (KINDS[kind].ok) return KINDS[kind].ok(h, j)
@@ -82,6 +82,8 @@ const LAYOUTS = [['Desk', 'Desk', -304.8], ['Two-way shelf', 0], ['Kitchen', 'Ki
 
 let S, D, opt = { cap: 2.5 }, design = { bays: [], rails: [] }, past = [], live = new Map, falling = [], drag = null, hover = null, picked = null
 let W = 0, H = 0, tab = 0, hour = 10.5, photo = null, dark = false, night = 0, running = false, last = 0, dirty = true, opened = false, onclose = null
+/* drawn again for version 1.1 but not released yet */
+for (const k of 'ash cabdoors cabslide cabdrop cabbins cabflap cabglass tvplate'.split(' ')) if (KINDS[k]) KINDS[k].d = 1
 const size3 = w => w == 32 ? '' : String(w), has = m => !!D.shapes[m]
 const widths = kind => KINDS[kind].only ?? [32, 24, 16]
 const spanOf = bay => [bay.x - bay.w * 12.7, bay.x + bay.w * 12.7]
@@ -134,14 +136,14 @@ function meet(a, ax, az, b, bx, bz) {
 }
 
 /* ---------- what a part is made of ---------- */
-const cabX = 294.4, cabY = -217.85, cabF = -269.2
+const cabX = 290.03, cabY = -217.85, cabF = -269.2
 /* bits that slide or swing carry a 7th value: [which one, how, how far] */
-function drawerBits(n) {
-  const o = []
+function drawerBits(n, w) {
+  const o = [], X = 290.11 + (w == 32 ? 101.6 : 0)
   for (let i = 0; i < n; i++) {
     const z = -139.7 - 152.4 * (n - 1) + 6 + 152.4 * i
-    o.push(['drawer', 0, -224.2, z, null, 0, [i, 'pull', 1]])
-    for (const [x, R] of [[-294.48, null], [294.48, MIR]]) for (const [m, f] of [['dr_outer', 0], ['dr_middle', .5], ['dr_inner', 1]]) o.push([m, x, -221.4, z + 28, R, 0, [i, 'pull', f]])
+    o.push(['drawer' + (w == 32 ? 32 : ''), 0, -224.2, z, null, 0, [i, 'pull', 1]])
+    for (const [x, R] of [[-X, null], [X, MIR]]) for (const [m, f] of [['dr_outer', 0], ['dr_middle', .5], ['dr_inner', 1]]) o.push([m, x, -221.4, z + 28, R, 0, [i, 'pull', f]])
   }
   return o
 }
@@ -203,16 +205,16 @@ function wayOut(t, p, b) {
   try { if (all(0)) return 0; for (const out of [120, 190, 260]) if (free(0, 0, out / 3) && free(0, 0, out * 2 / 3) && free(0, 0, out) && all(out)) return out; return null } finally { for (const q of t.bits) { solid(q[0]).at.clear() } }
 }
 /* a saved wall may hold shapes that are gone */
-const sane = d => { const ok = o => o.bits.every(b => has(b[0])), now = o => { const n = o.key && [...REAL, ...READ].find(t => t.key == o.key); return n ? { ...n, id: o.id, x: o.x } : o }; for (const b of d.bays) { b.parts = b.parts.filter(p => KINDS[p.kind] && widths(p.kind).includes(b.w) && p.fixed.every(q => has(q[0]))); for (const p of b.parts) p.things = p.things.map(now).filter(ok) } for (const r of d.rails) r.hooks = r.hooks.filter(ok); return d }
+const sane = d => { const ok = o => o.bits.every(b => has(b[0])), now = o => { const n = o.key && [...REAL, ...READ].find(t => t.key == o.key); return n ? { ...n, id: o.id, x: o.x } : o }; for (const b of d.bays) { b.parts = b.parts.filter(p => KINDS[p.kind] && widths(p.kind).includes(b.w) && p.fixed.every(q => has(q[0]))); for (const p of b.parts) p.things = p.things.map(now).filter(ok) } for (const r of d.rails) r.hooks = r.hooks.map(h => { const n = hookLibrary.find(q => q.name == h.name); return n ? { ...n, id: h.id, x: h.x, off: h.off } : h }).filter(ok); return d }
 /* what sits on a light's steel: the lamp. In the steel's own frame, so y is -C */
 const LAMPS = { wash: [['washbar', 0]], reading: [['readbody', 0], ['readlens', 0]], linelight: [['linearm', 25 * P], ['linebody', 0], ['linecover', 0]] }
 /* name, what leads, and the bits of a light that hangs on the level rail */
 const RZ = -6.15, RAIL_LIGHTS = [
-  ['Picture light', 'piclight', [['piclight', 0, -C, RZ], ['picbar', 0, -C, RZ], ['lowhook', -4 * P, -C, RZ], ['lowhook', 4 * P, -C, RZ], ['photo', 0, -9.25, -7.95], ['photosea', 0, -9.25, -7.95, 1]]],
+  ['Picture light', 'piclight', [['piclight', 0, -C, RZ], ['picbar', 0, -C, RZ], ['pichook', -4 * P, -C, RZ], ['pichook', 4 * P, -C, RZ], ['photo', 0, -9.25, -7.95], ['photosea', 0, -9.25, -7.95, 1]]],
   ['Globe', 'globeshelf', [['globeshelf', 0, -C, RZ], ['globesocket', 0, -C, RZ], ['globebulb', 0, -C, RZ]]],
   ['Key shelf with a light', 'keylight', [['keyshelf', 0, -C, RZ], ['puck', 0, -C, RZ]]]]
 /* where the light comes from, in the shape's own frame: lines from a to b, and which way: 0 down and back to the wall, 1 up and back, 2 all round */
-const GLOW = { akari: [[[0, 0, 180], [1, 0, 180], 2]], lamp: [[[-60, 75, 170], [60, 75, 170], 0]], washbar: [[[-320, -94, -6], [320, -94, -6], 1]], washbar24: [[[-218, -94, -6], [218, -94, -6], 1]], washbar16: [[[-118, -94, -6], [118, -94, -6], 1]], picbar: [[[-222, -119, 2], [222, -119, 2], 0]], globebulb: [[[0, -94, 122], [1, -94, 122], 2]], puck: [[[-10, -51, 4], [10, -51, 4], 0]], readlens: [[[20, -266, 118], [32, -266, 118], 0]], minilamp: [[[0, 0, 45], [1, 0, 45], 2]], linecover: [[[10, -70, -105], [10, -70, 688], 2]] }
+const GLOW = { akari: [[[0, 0, 180], [1, 0, 180], 2]], lamp: [[[-60, 75, 170], [60, 75, 170], 0]], washbar: [[[-320, -94, -6], [320, -94, -6], 1]], washbar24: [[[-218, -94, -6], [218, -94, -6], 1]], washbar16: [[[-118, -94, -6], [118, -94, -6], 1]], picbar: [[[-222, -119, 13.7], [222, -119, 13.7], 0]], globebulb: [[[0, -94, 133.7], [1, -94, 133.7], 2]], puck: [[[-10, -51, 15.7], [10, -51, 15.7], 0]], readlens: [[[20, -266, 118], [32, -266, 118], 0]], minilamp: [[[0, 0, 45], [1, 0, 45], 2]], linecover: [[[10, -70, -105], [10, -70, 688], 2]] }
 /* the drawing styles a tap on the cup of pencils goes through, as on the site */
 const STYLES = ['day', 'ink', 'color'], STYLE = { day: 'Blue at night, in color by day.', ink: 'Blue night.', color: 'Color.' }
 const isLight = o => o.kind == 'lightshelf' || o.kind in LAMPS || !!o.bits?.some(b => GLOW[b[0]])
@@ -229,14 +231,14 @@ const CABS = {
 /* what always comes with a part, by width, from the same layouts as the rest of the site */
 const samples = {}
 function fixedFor(kind, w) {
-  if (/^drawers/.test(kind)) return drawerBits(+kind.at(-1))
+  if (/^drawers/.test(kind)) return drawerBits(+kind.at(-1), w)
   if (CABS[kind]) return CABS[kind]()
   if (LAMPS[kind]) return LAMPS[kind].map(([m, z]) => [m + (m == 'washbar' ? size3(w) : ''), 0, -C, z])
   if (kind == 'crate') return [['crate', 0, -265.35, -159.5, null, 0, [0, 'pull', 1.3]], ...[['cr_outer', 0], ['cr_middle', .65], ['cr_inner', 1.3]].map(([m, f]) => [m, 0, -C, 0, null, 0, [0, 'pull', f]])]
   if (kind == 'deskends') return [['desktop' + size3(w), 0, -C, 0]]
   const own = samples[kind]; if (!own) return []
   const half = w * 12.7 - 14, n = { 32: 7, 24: 5, 16: 3 }[w], copy = (b, x) => [b[0], x, ...b.slice(2)]
-  if (kind == 'across') return own.slice(0, n).map((b, i) => copy(b, (i - (n - 1) / 2) * 108))
+  if (kind == 'across') return own.slice(0, n).map((b, i) => copy(b, (i - (n - 1) / 2) * 106.5))
   if (kind == 'stem') return own.slice(0, n * 2).map((b, i) => copy(b, (Math.floor(i / 2) - (n - 1) / 2) * 108))
   if (kind == 'pots') return w == 32 ? own : w == 24 ? [copy(own[0], -140), copy(own[2], 140)] : [copy(own[0], -15)]
   if (kind == 'display') return w == 32 ? own : [copy(own[0], w == 24 ? -100 : 0)]
@@ -292,7 +294,7 @@ function layoutFrom(name) {
   if (src === 'hung') { out.rails.push({ id: id(), x: 0, z: snap(330), hooks: hooksFrom(D.hung, 0, 0) }); return out }
   const m = typeof src == 'number' ? null : D.more.find(q => q.n == src), G = m ? m.g : D.walls[src]
   const U = m ? m.u : [...new Set(G.map(g => (g.x ?? 0) + '/' + (g.w ?? 32)))].flatMap(k => { const [x, w] = k.split('/').map(Number); return [[x - HW(w), 0, 48], [x + HW(w), 0, 48]] })
-  for (let i = 0; i < U.length; i += 2) { const [a, z, h] = U[i], b = U[i + 1][0], w = Math.round((b - a + 15.875) / P); out.bays.push({ id: id(), x: (a + b) / 2, z: snap(z + dz), z0: z, h, w, parts: [] }) }
+  for (let i = 0; i < U.length; i += 2) { const [a, z, h] = U[i], b = U[i + 1][0], w = Math.round((b - a + 2 * K.SIDE) / P); out.bays.push({ id: id(), x: (a + b) / 2, z: snap(z + dz), z0: z, h, w, parts: [] }) }
   for (const g of G) {
     const kind = kindOf(g), K_ = KINDS[kind]; if (!K_) continue
     const x = g.x ?? 0, z = g.z ?? 0, side = K_.side, bay = out.bays.filter(b => Math.abs(b.z0 - z) < 1).sort((a, b) => Math.abs(a.x - x) - Math.abs(b.x - x)).find(b => !side || Math.abs(Math.abs(b.x - x) - HW(b.w)) < 2)
@@ -421,7 +423,7 @@ function partItems(p, w, out, l) {
 function build() {
   items = []; owner = new Map
   if (!photo) items.push({ m: 'b_floor', p: [0, 0, FLOOR], dark: 2, thing: 1, pale: 1 })
-  for (const b of design.bays) { const l = show(b.id, { x: b.x, z: b.z, y: 0 }); for (const s of [-1, 1]) for (const i of K.upright(l.x + s * HW(b.w), l.z, 0, b.h)) { i.size = Math.min(1, l.grow); i.y = 0; i.p[1] += l.y; items.push(own(i, { b })) } }
+  for (const [L, b] of K.uprights(design.bays.flatMap(b => { const l = show(b.id, { x: b.x, z: b.z, y: 0 }); return [-1, 1].map(s => [l.x + s * HW(b.w), l.z, b.h, b]) }), design.doubles)) { const l = live.get(b.id); for (const i of L) { i.size = Math.min(1, l.grow); i.y = 0; i.p[1] += l.y; items.push(own(i, { b })) } }
   for (const b of design.bays) for (const p of b.parts) partItems(p, live.get(p.id)?.w ?? b.w, items, show(p.id, placeOf(p, b)))
   for (const r of design.rails) {
     const l = show(r.id, { x: r.x, z: r.z, y: 0 }); for (const i of K.level(l.x, l.z)) { i.size = Math.min(1, l.grow); i.p[1] += l.y; items.push(own(i, { r })) }
@@ -757,11 +759,11 @@ const shots = new Map
 /* ---------- the parts and order guide (order.js, order.json): what a design takes, and where to get it. Loads when first asked for ---------- */
 let guiding = null
 const piece = (key, w) => {
-  if (key == 'stack' || key == 'aligner') return [{ m: key == 'stack' ? 'key' : key, p: [0, 0, 0] }]; if (key == 'level') return K.level(0, 0); if (/^up\d/.test(key)) return K.upright(0, 0, 0, +key.slice(2))
+  if (key == 'stack' || key == 'aligner') return [{ m: key == 'stack' ? 'key' : key, p: [0, 0, 0] }]; if (key == 'level') return K.level(0, 0); if (/^up\d/.test(key)) return K.upright(0, 0, 0, +key.slice(2)); if (/^dup\d/.test(key)) return K.upright(0, 0, 0, +key.slice(3), 'd')
   if (key.startsWith('hook:')) { const m = key.slice(5), l = RAIL_LIGHTS.find(l => l[1] == m); return (l ? l[2].filter(b => !/hook|photo/.test(b[0])) : [[m, 0, -C, RZ]]).map(b => ({ m: b[0], p: [b[1], b[2], b[3]] })) }
   const out = [], made = /^(drawers|crate|cab|deskends)/.test(key) || LAMPS[key]; partItems({ id: -1, kind: key, side: 0, things: [], open: [], fixed: made ? fixedFor(key, w) : [] }, w, out, { ...still, open: [] }); return out
 }
-const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:lowhook': 'Low picture hook', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${key.slice(2)} in` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
+const nameOfPiece = key => KINDS[key]?.n ?? ({ stack: 'Joining key', aligner: 'Aligner', level: 'Level rail', 'hook:pichook': 'Picture hook' })[key] ?? (/^up\d/.test(key) ? `Upright, ${key.slice(2)} in` : /^dup\d/.test(key) ? `Double upright, ${key.slice(3)} in` : hookLibrary.find(h => h.bits[0][0] == key.slice(5))?.name ?? 'Hook')
 /* on paper it is always the day's drawing, whatever the wall is drawn in */
 const plainly = (c, f, w, h, a, b) => pictures([[c, () => { const l = K.look; K.look = 'day'; queueMicrotask(() => K.look = l); return f() }, w, h, a, b]])
 async function guide() {
@@ -912,6 +914,6 @@ window.Builder = {
   /* for tests */
   /* real things for the tray: hero.json (or objects-fill.json), what is known of each by key, MOVES, shapes the page's shapes.json lacks, and for the Books tab books.json and cover() from books.js. All in a list, or the promise of one. Call it before the first open */
   fill(list) { fill = list },
-  _: { get design() { return design }, get cam() { return cam }, get items() { return items }, ownerOf: i => owner.get(i), get busy() { return running }, get drag() { return drag }, toScreen, bodies, fits, slots, cellsOf, partBits, layoutFrom, meet, bayOf, set, usable, KINDS, usePhoto, rect, apart, wayOut, going, tap, step, build, get real() { return REAL.map(t => t.name) }, get hooks() { return hookLibrary }, onRail, refit },
+  _: { fixedFor, get design() { return design }, get cam() { return cam }, get items() { return items }, ownerOf: i => owner.get(i), get busy() { return running }, get drag() { return drag }, toScreen, bodies, fits, slots, cellsOf, partBits, layoutFrom, meet, bayOf, set, usable, KINDS, usePhoto, rect, apart, wayOut, going, tap, step, build, get real() { return REAL.map(t => t.name) }, get hooks() { return hookLibrary }, onRail, refit },
 }
 }

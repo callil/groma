@@ -1,6 +1,6 @@
 # Iterations
 
-How the shelf got here, in order. These are renders of earlier versions, not photographs.
+How the shelf got here, in order. These are renders and drawings, not photographs.
 
 **Don't build from this page.** The current parts are in [parts](../parts).
 
@@ -133,3 +133,9 @@ The notch at the top screw goes, so every slot is the same. Corners get smoother
 One shelf hangs two ways: ends down, or turned over with its ends up as sides. Since then it has gone from 1/4 in steel to 3/16 in, and the other parts have grown around the same slots.
 
 ![Version 13](21-version-13.jpg)
+
+### Version 14
+
+The front plate goes to 15/16 in wide and stands past a thinner back plate, which leaves a small shadow gap at the wall. Laid on its side, the same upright takes hooks over its top edge. This is version 1.1.
+
+![Version 14](22-version-14.jpg)

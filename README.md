@@ -12,7 +12,7 @@ The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](ht
 
 Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
+These files are version 1.1. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
@@ -23,9 +23,11 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 
 ## How it fits together
 
-- Uprights are 5/8 in wide, made of two 1/4 in steel plates back to back. They come 48, 24 and 16 in long.
+- An upright is two steel plates screwed together: a front 15/16 in wide and 1/4 in thick, and a back 5/8 in wide and 3/16 in thick. The front stands 5/32 in past the back on each side. They come 48, 24 and 16 in long.
 - The front plate has a slot 0.287 in wide and 1/2 in tall every 1 in. Shelves hook into the slots.
-- Bays are 32, 24 or 16 in wide. In a bay, the two uprights stand 5/8 in less than that apart, center to center.
+- Bays are 32, 24 or 16 in wide. In a bay, the two uprights stand 31/32 in less than that apart, center to center.
+- Where two bays meet, two uprights stand 1/32 in apart on one stud, or one double upright takes their place.
+- A level rail is the 48 in upright on its side. Hooks clip over its top edge, anywhere along it.
 - Plain shelves are 3/16 in A36 steel, laser cut and bent, then blasted and zinc plated. The valley shelf is 1/4 in.
 - To make your own part, keep the hooks exactly as they are in the files.
 
@@ -49,8 +51,8 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Ridge shelf](parts/ridge-shelf) | For magazines and open books. | [32 in](downloads/groma-ridge-shelf-32-in.zip), [24 in](downloads/groma-ridge-shelf-24-in.zip), [16 in](downloads/groma-ridge-shelf-16-in.zip) |
 | [Bookend shelf](parts/bookend-shelf) | Bookends folded up from the shelf. | [32 in](downloads/groma-bookend-shelf-32-in.zip), [24 in](downloads/groma-bookend-shelf-24-in.zip) |
 | [Slide-on bookend](parts/slide-on-bookend) | Grips any plain shelf. | [zip](downloads/groma-slide-on-bookend.zip) |
-| [Drawer unit](parts/drawer-unit) | One, two or three drawers. | [24 in](downloads/groma-drawer-unit-24-in.zip) |
-| [Drawer](parts/drawer) | Folded steel. | [zip](downloads/groma-drawer.zip) |
+| [Drawer unit](parts/drawer-unit) | One, two or three drawers. In a 32 in bay, one. | [32 in](downloads/groma-drawer-unit-32-in.zip), [24 in](downloads/groma-drawer-unit-24-in.zip) |
+| [Drawer](parts/drawer) | Folded steel. | [32 in](downloads/groma-drawer-32-in.zip), [24 in](downloads/groma-drawer-24-in.zip) |
 | [Crate arms](parts/crate-arms) | Hold a crate on slides. | [16 in](downloads/groma-crate-arms-16-in.zip) |
 | [Desk](parts/desk) | Ash top on two steel ends. | [zip](downloads/groma-desk.zip) |
 | [Screen bar](parts/screen-bar) | Across a 32 in bay. Takes a screen or an arm. | [zip](downloads/groma-screen-bar.zip) |
@@ -64,7 +66,7 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Reading light](parts/reading-light) | Hangs on one upright. | [zip](downloads/groma-reading-light.zip) |
 | [Line light](parts/line-light) | Upright, 31 3/4 in long. Two arms hold it. | [zip](downloads/groma-line-light.zip) |
 | [Long arm](parts/long-arm) | For timber. Used in pairs. | [zip](downloads/groma-long-arm.zip) |
-| [Coat hook](parts/coat-hook) | One flat piece of 1/4 in steel. | [zip](downloads/groma-coat-hook.zip) |
+| [Coat hook](parts/coat-hook) | One flat piece of 1/4 in steel. Hooks over the level rail anywhere. | [zip](downloads/groma-coat-hook.zip) |
 | [Small hook](parts/small-hook) | For keys. 1 1/4 in deep. | [zip](downloads/groma-small-hook.zip) |
 | [Long hook](parts/long-hook) | For a few bags. 3 1/2 in deep. | [zip](downloads/groma-long-hook.zip) |
 | [Picture hook](parts/picture-hook) | For framed pictures. | [zip](downloads/groma-picture-hook.zip) |
@@ -77,8 +79,11 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Upright, 48 in](parts/upright-48-in) | A slot every inch. | [zip](downloads/groma-upright-48-in.zip) |
 | [Upright, 24 in](parts/upright-24-in) | For low runs. | [zip](downloads/groma-upright-24-in.zip) |
 | [Upright, 16 in](parts/upright-16-in) | For one shelf. | [zip](downloads/groma-upright-16-in.zip) |
+| [Double upright, 48 in](parts/double-upright-48-in) | Two columns of slots, for where two bays meet. | [zip](downloads/groma-double-upright-48-in.zip) |
+| [Double upright, 24 in](parts/double-upright-24-in) | Two columns of slots. | [zip](downloads/groma-double-upright-24-in.zip) |
+| [Double upright, 16 in](parts/double-upright-16-in) | Two columns of slots. | [zip](downloads/groma-double-upright-16-in.zip) |
 | [Back plate](parts/back-plate) | Screws to the wall. | [zip](downloads/groma-back-plate.zip) |
-| [Level rail](parts/level-rail) | For hooks and pegs. | [zip](downloads/groma-level-rail.zip) |
+| [Level rail](parts/level-rail) | The 48 in upright on its side. | [zip](downloads/groma-level-rail.zip) |
 | [Joining key](parts/joining-key) | Joins two back plates end to end. | [zip](downloads/groma-joining-key.zip) |
 | [Aligner](parts/aligner) | For installing. Sets spacing and level. | [zip](downloads/groma-aligner.zip) |
 
