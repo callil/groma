@@ -9,6 +9,19 @@ How the numbers work:
 
 Every version stays available on the [releases page](https://github.com/callil/groma/releases).
 
+## 1.4 (December 28, 2026)
+
+More wall screws in the double upright, and a stronger wall screw everywhere.
+
+- **Double upright:** the back plates have more wall holes: 12 in the 48 in, 7 in the 24 in and 4 in the 16 in, before 6, 3 and 2. The front plates have not changed, and every old hole is still in the same place.
+- **Wall screw:** the recommended one is now yellow zinc carbon steel, not stainless, which bends sooner. Same size: No. 10 x 3 in, flat head, T20. The order guide and install guide say what to look for in another screw.
+
+**Mixing with 1.1, 1.2 and 1.3:** everything fits. An older double back plate has half the wall holes, so don't fill the shelves on both sides of it with books.
+
+**Mixing with 1.0:** use parts from one version only.
+
+This has been calculated and simulated, not fabricated or load tested.
+
 ## 1.3 (December 28, 2026)
 
 Deeper hooks, three corner shelves, a cable cover and a bin strip.

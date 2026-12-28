@@ -12,7 +12,7 @@ The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](ht
 
 Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-These files are version 1.3. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
+These files are version 1.4. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
@@ -51,7 +51,7 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Ridge shelf](parts/ridge-shelf) | For magazines and open books. | [32 in](downloads/groma-ridge-shelf-32-in.zip), [24 in](downloads/groma-ridge-shelf-24-in.zip), [16 in](downloads/groma-ridge-shelf-16-in.zip) |
 | [Bookend shelf](parts/bookend-shelf) | Bookends folded up from the shelf. | [32 in](downloads/groma-bookend-shelf-32-in.zip), [24 in](downloads/groma-bookend-shelf-24-in.zip) |
 | [Slide-on bookend](parts/slide-on-bookend) | Grips any plain shelf. | [zip](downloads/groma-slide-on-bookend.zip) |
-| [Drawer unit](parts/drawer-unit) | One, two or three drawers. In a 32 in bay, one. | [32 in](downloads/groma-drawer-unit-32-in.zip), [24 in](downloads/groma-drawer-unit-24-in.zip) |
+| [Drawer unit](parts/drawer-unit) | For one, two or three drawers. In a 32 in bay, for one. | [32 in](downloads/groma-drawer-unit-32-in.zip), [24 in](downloads/groma-drawer-unit-24-in.zip) |
 | [Drawer](parts/drawer) | Folded steel. | [32 in](downloads/groma-drawer-32-in.zip), [24 in](downloads/groma-drawer-24-in.zip) |
 | [Crate arms](parts/crate-arms) | Hold a crate on slides. | [16 in](downloads/groma-crate-arms-16-in.zip) |
 | [Desk](parts/desk) | Ash top on two steel ends. | [zip](downloads/groma-desk.zip) |
