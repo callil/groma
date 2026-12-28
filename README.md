@@ -8,11 +8,13 @@ STEP files (in millimeters) for Groma, an open-source modular shelving system in
 
 The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](https://www.oshcut.com/), [SendCutSend](https://sendcutsend.com/) or a similar shop, which cuts and bends single pieces. Check that shop's limits for the metal and thickness.
 
+Files that end in `-plain` are the same plates without countersinks, for cutting the countersinks and threads at home. The order guide in [Design your own](https://groma.callil.com/#your-room) lists the tools and steps.
+
 ## Changing parts
 
 Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-These files are version 1.4. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
+These files are version 1.5. Don't mix them with parts from 1.0. What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 

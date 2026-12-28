@@ -9,6 +9,19 @@ How the numbers work:
 
 Every version stays available on the [releases page](https://github.com/callil/groma/releases).
 
+## 1.5 (December 28, 2026)
+
+The holes can be finished by the shop or at home.
+
+- **Plain files:** every plate with countersinks now also comes without them, in files that end in `-plain`: the uprights, the level rail, the crate arms, the desk ends and the bar ends. OSH Cut's slow and cheaper service, Standby, only takes parts without countersinks and threads. The order guide on the site has the choice, with both prices, the tools and the steps.
+- **Tilted shelf, 16 in:** the same part, turned in its file so OSH Cut's checker accepts it.
+
+**Mixing with 1.1 to 1.4:** everything fits. No part has changed.
+
+**Mixing with 1.0:** use parts from one version only.
+
+Nothing in this version has been fabricated or load tested.
+
 ## 1.4 (December 28, 2026)
 
 More wall screws in the double upright, and a stronger wall screw everywhere.
