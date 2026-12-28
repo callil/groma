@@ -12,7 +12,7 @@ The steel parts are meant to be made on demand. Send a STEP file to [OSH Cut](ht
 
 Questions and problems go in the [issues](https://github.com/callil/groma/issues). Anyone can change these parts and send changes back as a pull request. See [CONTRIBUTING](CONTRIBUTING.md).
 
-The picture-by-picture story of how it got here is in [iterations](iterations).
+What changed in each version is in the [changelog](CHANGELOG.md), and older versions are on the [releases page](https://github.com/callil/groma/releases). The picture-by-picture story of how it got here is in [iterations](iterations).
 
 ## License
 
