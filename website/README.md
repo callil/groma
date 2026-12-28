@@ -33,6 +33,7 @@ Then open http://localhost:8000. The build only copies files: the site, plus the
 | `models.json` | Which download belongs to which part and width, and whether it is a draft. |
 | `paints.json` | Approximate paint colors. |
 | `guide/` | The install guide, as pictures. |
+| `counts.js`, `goatcounter.js` | Counts visits without cookies, only on groma.callil.com. |
 
 ## License
 
@@ -41,5 +42,7 @@ Use it, change it, sell it. If you publish a changed version, on a website too, 
 The code is under the [GNU AGPL v3](LICENSE), copyright 2026 github.com/callil. The parts have their own license that asks the same, [CERN-OHL-S v2](../LICENSE).
 
 Neither license covers the Groma name and logo, the renders in `room/`, or the works shown on the wall. Those objects, books and records belong to the people named in `objects.json` and `books.json`; the versions here are drawings of them.
+
+`goatcounter.js` is from [GoatCounter](https://github.com/arp242/goatcounter), under the ISC license.
 
 Paint colors come from [paint-color-engine](https://www.npmjs.com/package/paint-color-engine) ([MIT](third-party/paint-color-engine.txt)). They are approximate, and the names belong to Benjamin Moore.
