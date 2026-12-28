@@ -220,7 +220,7 @@ function build() {
     <div class="bar"><button type="button" class="pill" id="o-back">Back</button><div><button type="button" class="pill" id="o-print">Print</button><button type="button" class="pill dark" id="o-all">Download everything</button></div></div>
     <div class="top"><div id="o-sum"></div><canvas id="o-wall" width="1040" height="760" aria-hidden="true"></canvas></div>
     <section><h2>Parts</h2><ul class="tiles" id="o-parts"></ul></section>
-    <section><h2>Before you order</h2><div id="o-asks"></div><p id="o-wide" hidden>Hollow wall fixings are only for bays 24 in wide or less. The 32 in bays need studs or a solid wall.</p></section>
+    <section><h2>Before you order</h2><div id="o-asks"></div><p id="o-wide" hidden>Hollow wall fixings are only for bays 24 in wide or less, and not for books. The 32 in bays need studs or a solid wall.</p></section>
     <section><h2>Have the steel made</h2><div id="o-cart" hidden><p id="o-cartsay"></p><button type="button" class="pill dark" id="o-cartgo">Make a cart</button><div id="o-cartout" aria-live="polite"></div><p id="o-byhand">Or do it by hand:</p></div><ol>
       <li id="o-first">Download everything. Each file name ends with how many to order.</li>
       <li>Upload the steel files to an on-demand shop. The checker at <a href="https://www.oshcut.com" target="_blank" rel="noopener">OSH Cut</a> accepted every steel part here that isn’t marked draft, in December 2026. <a href="https://sendcutsend.com" target="_blank" rel="noopener">SendCutSend</a> doesn’t countersink steel and bends smaller parts, so it will refuse some.</li>
