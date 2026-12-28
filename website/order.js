@@ -95,8 +95,9 @@ const CSS = `
 #b-order ol{padding-left:20px;max-width:64ch}#b-order li+li{margin-top:6px}#b-order .tiles li{margin:0}
 #b-order .get{text-decoration:underline!important;text-underline-offset:3px;padding:6px 0!important;color:inherit}
 #b-order .ask{display:flex;flex-wrap:wrap;gap:0 28px;align-items:center}#b-order .ask b{font-weight:600;width:60px}#b-order .ask label{display:flex;align-items:center;gap:8px;min-height:44px;cursor:pointer}#b-order .ask input{accent-color:#121212;width:18px;height:18px;margin:0}
+#o-byhand{margin-top:24px}#o-cart p{max-width:60ch;margin-bottom:8px}#o-cart a.pill{display:inline-flex;align-items:center;text-decoration:none;margin-top:4px}#o-cart button:disabled{opacity:1;cursor:default}
 @media(max-width:700px){#b-order{padding:10px 14px 60px}#b-order .top{grid-template-columns:minmax(0,1fr);gap:8px}#b-order h2{font-size:28px}#b-order .tiles{grid-template-columns:repeat(2,minmax(0,1fr))}#b-order .ask b{width:100%}#b-order .ask+.ask{margin-top:8px}#b-order .files tr{display:grid;grid-template-columns:40px minmax(0,1fr);border-bottom:1px solid #12121226;padding:8px 0}#b-order .files thead{display:none}#b-order .files td{border:0;padding:0;width:auto!important}#b-order .files td:nth-child(n+3){grid-column:2}#b-order .buy :is(td,th):first-child{width:40px}#b-order .buy :is(td,th):nth-child(2){width:auto}#b-order .buy :is(td,th):nth-child(3){width:38%;overflow-wrap:anywhere}#b-order :is(td,th){padding-right:10px}}
-@media print{html.o-on,html.o-on body{overflow:visible!important;height:auto!important;background:#fff!important}html.o-on body>:not(#b-builder),html.o-on #b-builder>:not(#b-order){display:none!important}html.o-on #b-builder{position:static!important;display:block!important;background:#fff!important}#b-order{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important;font-size:12px}#b-order :is(.bar,.get,.ask input,.ask label:not(:has(:checked))){display:none!important}#b-order section{margin-top:32px}#b-order :is(tr,.tiles li,ol li){break-inside:avoid}#b-order :is(h2,h3){break-after:avoid}#b-order .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}#b-order h2{font-size:22px}#b-order small{font-size:10.5px}#b-order .top{grid-template-columns:1fr 1fr!important}}
+@media print{html.o-on,html.o-on body{overflow:visible!important;height:auto!important;background:#fff!important}html.o-on body>:not(#b-builder),html.o-on #b-builder>:not(#b-order){display:none!important}html.o-on #b-builder{position:static!important;display:block!important;background:#fff!important}#b-order{position:static!important;overflow:visible!important;padding:0!important;background:#fff!important;font-size:12px}#b-order :is(.bar,.get,#o-cart,.ask input,.ask label:not(:has(:checked))){display:none!important}#b-order section{margin-top:32px}#b-order :is(tr,.tiles li,ol li){break-inside:avoid}#b-order :is(h2,h3){break-after:avoid}#b-order .tiles{grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 12px}#b-order h2{font-size:22px}#b-order small{font-size:10.5px}#b-order .top{grid-template-columns:1fr 1fr!important}}
 @page{margin:14mm}`
 let O = null, api = null, T = null; const pick = { wall: 'Wood studs', screen: 'Screen on the bar', tv: 'TV with M6 holes', aligner: true }
 const ASK = { wall: 'Wall', screen: 'Screen', tv: 'TV' }
@@ -136,7 +137,7 @@ function fill() {
   $('toolsay').textContent = [holes && `This design has ${plural(holes, 'threaded hole')} in the steel, all M4 x 0.7. OSH Cut can cut the threads. If the shop leaves the holes plain, cut them with the tap and a drill.`, ends && `The ${plural(ends, 'bar end')} ${ends == 1 ? 'is' : 'are'} drilled and threaded at home either way. The tap is shorter than the hole is deep: stop before the hex touches the bar.`, sunk && `It also has ${plural(sunk, 'countersink')} for flat screws. OSH Cut can cut them. SendCutSend can’t in steel, so there they are cut by hand: 90 degrees for the M4 screws, 82 for the wall screws. The steel lists give the width for each part.`, 'Before plating, go over any edge that is still sharp with the deburring tool. Small parts come sharp from the shop.'].filter(Boolean).join('\n')
   $('tools').innerHTML = byShop(tools(ends))
   $('hang').innerHTML = byShop(tools(0, true)); $('hangsay').textContent = { 'Wood studs': 'Also a drill, a tape measure, a pencil and a wire detector.', 'Hollow wall': 'Also a drill with a 1/2 in bit for the toggles, a tape measure, a pencil and a wire detector.', 'Concrete or brick': 'Also a hammer drill with a 6 mm masonry bit for the plugs, a tape measure, a pencil and a wire detector.' }[pick.wall]
-  const on = T.wide && pick.wall == 'Hollow wall'; $('wide').hidden = !on
+  const on = T.wide && pick.wall == 'Hollow wall'; $('wide').hidden = !on; cartWays()
 }
 function asks() {
   $('asks').innerHTML = Object.keys(ASK).filter(k => T.asks[k]).map(k => `<div class="ask" role="radiogroup" aria-label="${ASK[k]}"><b>${ASK[k]}</b>${T.asks[k].map(c => `<label><input type="radio" name="o-${k}" value="${esc(c)}"${pick[k] == c ? ' checked' : ''}>${esc(c)}</label>`).join('')}</div>`).join('') + `<div class="ask"><b>Tool</b><label><input type="checkbox" name="o-aligner"${pick.aligner ? ' checked' : ''}>Aligner, sets the uprights level and in line</label></div>`
@@ -144,7 +145,7 @@ function asks() {
 /* the guide as one file that opens anywhere, with its pictures inside */
 function alone() {
   const e = $('page').cloneNode(true), from = $('page').querySelectorAll('canvas'); e.querySelectorAll('canvas').forEach((c, i) => { const m = document.createElement('img'), f = document.createElement('canvas'); f.width = from[i].width; f.height = from[i].height; const g = f.getContext('2d'); g.fillStyle = '#fafafa'; g.fillRect(0, 0, f.width, f.height); g.drawImage(from[i], 0, 0); m.src = f.toDataURL('image/jpeg', .86); m.alt = ''; c.replaceWith(m) })
-  e.querySelectorAll('button,.bar,[hidden]').forEach(b => b.remove()); e.querySelectorAll('.ask').forEach(f => { f.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'), n = $('page').querySelector(`input[name="${i.name}"]${i.type == 'radio' ? `[value="${i.value}"]` : ''}`); n.checked ? i.remove() : l.remove() }); if (!f.querySelector('label')) f.remove() })
+  e.querySelectorAll('button,.bar,#o-cart,[hidden]').forEach(b => b.remove()); e.querySelectorAll('.ask').forEach(f => { f.querySelectorAll('label').forEach(l => { const i = l.querySelector('input'), n = $('page').querySelector(`input[name="${i.name}"]${i.type == 'radio' ? `[value="${i.value}"]` : ''}`); n.checked ? i.remove() : l.remove() }); if (!f.querySelector('label')) f.remove() })
   return `<!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Groma parts and order guide</title><style>body{margin:0;background:#fafafa;color:#121212;font:500 15px/1.4 Inter,Helvetica,Arial,sans-serif}*{box-sizing:border-box}${CSS}#b-order{position:static;overflow:visible}</style></head><body><div id="b-order">${e.innerHTML}</div></body></html>`
 }
 const cell = s => { s = String(s ?? ''); return /[",\n]/.test(s) ? `"${s.replaceAll('"', '""')}"` : s }
@@ -161,6 +162,47 @@ async function one(p) { const all = filesOf(p), B = await bundle(all)
   if (all.length > 1) return save(`groma-${slug(p.name + (p.w ? ` ${p.w} in` : ''))}.zip`, pack(B.map(b => ({ ...b, name: b.name.split('/').pop() })))); const b = B[0]
   return save(fileName(all[0]), b.how ? await new Response(new Blob([b.data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob() : new Blob([b.data])) }
 
+/* ---------- a cart at OSH Cut: the page asks a small Google script (website/order/cart), a few files at a time, because the shop answers no browser but its own ---------- */
+const CART = 'https://script.google.com/macros/s/AKfycbxbH7DzQ7QJmkIqRpW2tsm4_ZEan2vCgluND449VFWBavv4hJhJ36JrFQdBpm22IS-h/exec' /* the script's address. Empty: no button */
+const CART_OPEN = false /* while false, only a visitor whose address has ?cart in it sees the button */
+const cartSeen = () => CART && (CART_OPEN || new URLSearchParams(location.search).has('cart'))
+const AT_ONCE = 3, cart = { key: '', on: null }
+const steel = () => once(T.files.filter(f => O.groups[f.g][2] == 'shop' && !f.draft)), keyOf = L => L.map(f => f.f + f.n).sort().join()
+const dollars = v => '$' + Math.round(v).toLocaleString('en-US'), dayOf = d => new Date(d + 'T12:00').toLocaleDateString('en-US', { month: 'long', day: 'numeric' })
+/* plain text on purpose: Google's scripts can't answer the check a browser makes before sending JSON */
+async function askShop(o) {
+  for (let go = 0; ; go++) {
+    const stop = new AbortController, t = setTimeout(() => stop.abort(), 150000)
+    try { const r = await fetch(CART, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(o), signal: stop.signal }).then(r => r.json()); if (r.ok) return r; throw Error(r.why) }
+    /* only the price is asked for twice: a second add could put the same parts in twice */
+    catch (e) { if (!o.price || go) throw e } finally { clearTimeout(t) }
+  }
+}
+function cartWays() {
+  const L = steel(), box = $('cart'); box.hidden = !cartSeen() || window.top != window || !L.length; if (box.hidden) return
+  if (cart.key == keyOf(L)) return
+  cart.key = keyOf(L); cart.on = null
+  $('cartsay').textContent = `Puts all ${plural(L.reduce((a, f) => a + f.n, 0), 'metal piece')} in a cart at OSH Cut, with the material, deburring, threads and press-in nuts set.${T.files.some(f => f.draft && O.groups[f.g][2] == 'shop') ? ' Draft parts are left out.' : ''} Nothing is ordered until you check out there.`
+  $('cartgo').hidden = false; $('cartgo').disabled = false; $('cartgo').textContent = 'Make a cart'; $('cartout').replaceChildren()
+}
+async function makeCart() {
+  const L = steel(), me = cart.on = {}, mine = () => cart.on == me, b = $('cartgo'), out = $('cartout'), check = []; let c = null, link = null
+  b.disabled = true; out.textContent = ''
+  try {
+    for (let i = 0; i < L.length; i += AT_ONCE) {
+      b.textContent = `Adding ${Math.min(i + AT_ONCE, L.length)} of ${L.length} files`
+      const r = await askShop({ add: L.slice(i, i + AT_ONCE).map(f => [f.f, f.n]), ...(c && { cart: c }) }); if (!mine()) return
+      c = r.cart; link ??= r.link; check.push(...r.check)
+    }
+    b.textContent = 'Getting the price'; const P = await askShop({ price: c }).then(r => r.prices.sort((a, b) => a.usd - b.usd), () => null); if (!mine()) return
+    b.hidden = true; const [low, ...fast] = P ?? []
+    if (!/^https:\/\/app\.oshcut\.com\/cart\//.test(link)) throw Error('link')
+    out.innerHTML = `${low ? `<p><b>${dollars(low.usd)}</b>, ready to ship ${dayOf(low.ships)}. Before shipping and tax.</p>${fast.length ? `<p>Faster: ${fast.map(o => `${dollars(o.usd)} to ship ${dayOf(o.ships)}`).join(', ')}.</p>` : ''}` : '<p>The cart is ready. Its price is on the shop’s page.</p>'}<p><a class="pill dark" href="${esc(link)}" target="_blank" rel="noopener">Open the cart</a></p>${check.length ? `<p>Check these there before ordering: ${esc([...new Set(check)].map(f => O.files[f].name).join(', '))}.</p>` : ''}<p><small>Anyone with this link can change the cart until you sign in there and it becomes yours.</small></p>`
+  } catch (e) {
+    if (!mine()) return; console.error(e); b.hidden = false; b.disabled = false; b.textContent = 'Try again'; out.innerHTML = '<p>The cart could not be made. The steps below do the same by hand.</p>'
+  }
+}
+
 function build() {
   const s = document.createElement('style'); s.textContent = CSS; document.head.append(s)
   const e = document.createElement('div'); e.id = 'b-order'; e.hidden = true
@@ -169,7 +211,7 @@ function build() {
     <div class="top"><div id="o-sum"></div><canvas id="o-wall" width="1040" height="760" aria-hidden="true"></canvas></div>
     <section><h2>Parts</h2><ul class="tiles" id="o-parts"></ul></section>
     <section><h2>Before you order</h2><div id="o-asks"></div><p id="o-wide" hidden>Hollow wall fixings are only for bays 24 in wide or less. The 32 in bays need studs or a solid wall.</p></section>
-    <section><h2>Have the steel made</h2><ol>
+    <section><h2>Have the steel made</h2><div id="o-cart" hidden><p id="o-cartsay"></p><button type="button" class="pill dark" id="o-cartgo">Make a cart</button><div id="o-cartout" aria-live="polite"></div><p id="o-byhand">Or do it by hand:</p></div><ol>
       <li id="o-first">Download everything. Each file name ends with how many to order.</li>
       <li>Upload the steel files to an on-demand shop. The checker at <a href="https://www.oshcut.com" target="_blank" rel="noopener">OSH Cut</a> accepted every steel part here that isn’t marked draft, in December 2026. <a href="https://sendcutsend.com" target="_blank" rel="noopener">SendCutSend</a> doesn’t countersink steel and bends smaller parts, so it will refuse some.</li>
       <li>Pick the material above each list, set the quantity, and ask for deburred edges.</li>
@@ -181,7 +223,7 @@ function build() {
     <section><h2>Tools to finish the steel</h2><p id="o-toolsay" style="white-space:pre-line"></p><div id="o-tools"></div></section>
     <section><h2>Tools to hang it</h2><p id="o-hangsay"></p><div id="o-hang"></div></section></div>`
   document.getElementById('b-builder').append(e)
-  $('back').onclick = close; $('print').onclick = () => drawn().then(() => print()); $('print').hidden = window.top != window; $('all').onclick = () => busy($('all'), everything)
+  $('back').onclick = close; $('print').onclick = () => drawn().then(() => print()); $('print').hidden = window.top != window; $('all').onclick = () => busy($('all'), everything); $('cartgo').onclick = makeCart
   $('parts').onclick = q => { const b = q.target.closest('.get'); if (b) busy(b, () => one(T.parts[b.dataset.p])) }
   $('asks').onchange = q => { const i = q.target, k = i.name.slice(2); pick[k] = i.type == 'checkbox' ? i.checked : i.value; fill() }
   asked?.then(() => { if (cannot) { $('all').hidden = true; $('first').textContent = 'Download the parts above. Their quantities are in the lists below.'; if (Order.on) fill() } })
