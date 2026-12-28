@@ -33,6 +33,7 @@ Then open http://localhost:8000. The build only copies files: the site, plus the
 | `models.json` | Which download belongs to which part and width, and whether it is a draft. |
 | `paints.json` | Approximate paint colors. |
 | `guide/` | The install guide, as pictures. |
+| `counts.js` | Counts visits without cookies, only on groma.callil.com. |
 
 ## License
 
