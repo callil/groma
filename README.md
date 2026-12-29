@@ -69,6 +69,7 @@ Use it, change it, sell it. If you pass on or publish a changed version, share y
 | [Reading light](parts/reading-light) | Hangs on one upright. | [zip](downloads/groma-reading-light.zip) |
 | [Line light](parts/line-light) | Upright, 31 3/4 in long. Two arms hold it. | [zip](downloads/groma-line-light.zip) |
 | [Long arm](parts/long-arm) | For timber. Used in pairs. | [zip](downloads/groma-long-arm.zip) |
+| [Wood shelf brackets](parts/wood-shelf-brackets) | One left and one right for a wood shelf. Choose by board depth. | [1x4](downloads/groma-wood-shelf-brackets-1x4.zip), [1x6](downloads/groma-wood-shelf-brackets-1x6.zip), [1x8](downloads/groma-wood-shelf-brackets-1x8.zip), [1x10](downloads/groma-wood-shelf-brackets-1x10.zip), [1x12](downloads/groma-wood-shelf-brackets-1x12.zip) |
 | [Coat hook](parts/coat-hook) | One flat piece of 1/4 in steel. Hooks over the level rail anywhere. | [zip](downloads/groma-coat-hook.zip) |
 | [Small hook](parts/small-hook) | For keys. 1 1/4 in deep. | [zip](downloads/groma-small-hook.zip) |
 | [Long hook](parts/long-hook) | For a few bags. 3 1/2 in deep. | [zip](downloads/groma-long-hook.zip) |
